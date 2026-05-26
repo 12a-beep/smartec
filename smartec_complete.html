@@ -1,0 +1,3533 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智运营 SmartEC - 电商运营工具</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+    <style>
+        :root {
+            /* 设计文档中的色彩系统 */
+            --primary: #6366F1;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --dark-bg: #0F172A;
+            --card-bg: #1E293B;
+            --hover-bg: #334155;
+            --border: #475569;
+            --text-primary: #F8FAFC;
+            --text-secondary: #94A3B8;
+            
+            /* 字体系统 */
+            --font-inter: 'Inter', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            
+            /* 间距系统 */
+            --xs: 4px;
+            --sm: 8px;
+            --md: 16px;
+            --lg: 24px;
+            --xl: 32px;
+            --2xl: 48px;
+            
+            /* 圆角系统 */
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            
+            /* 阴影系统 */
+            --shadow-card: 0 4px 6px -1px rgba(0,0,0,0.3), 0 2px 4px -2px rgba(0,0,0,0.3);
+            --shadow-hover: 0 10px 15px -3px rgba(0,0,0,0.4), 0 4px 6px -4px rgba(0,0,0,0.4);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: var(--font-inter);
+            background-color: var(--dark-bg);
+            color: var(--text-primary);
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+        
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* 侧边栏样式 */
+        .sidebar {
+            width: 240px;
+            background-color: var(--card-bg);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+        }
+        
+        .logo-section {
+            padding: var(--xl);
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: var(--sm);
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--primary), #8B5CF6);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+        }
+        
+        .nav-section {
+            padding: var(--lg) 0;
+            flex: 1;
+        }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: var(--md);
+            padding: var(--md) var(--xl);
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        
+        .nav-item:hover {
+            background-color: var(--hover-bg);
+            color: var(--text-primary);
+        }
+        
+        .nav-item.active {
+            background-color: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+            border-right: 3px solid var(--primary);
+        }
+        
+        .nav-icon {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .user-section {
+            padding: var(--lg) var(--xl);
+            border-top: 1px solid var(--border);
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: var(--md);
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), #8B5CF6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+        
+        .user-details {
+            flex: 1;
+        }
+        
+        .user-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .user-role {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        
+        /* 主内容区样式 */
+        .main-content {
+            flex: 1;
+            margin-left: 240px;
+            padding: var(--2xl);
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--2xl);
+        }
+        
+        .header-title {
+            font-size: 28px;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+        
+        .header-subtitle {
+            color: var(--text-secondary);
+            margin-top: var(--xs);
+            font-size: 14px;
+        }
+        
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: var(--md);
+        }
+        
+        .search-box {
+            position: relative;
+        }
+        
+        .search-input {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: var(--sm) var(--md) var(--sm) 40px;
+            color: var(--text-primary);
+            font-family: var(--font-inter);
+            font-size: 14px;
+            width: 300px;
+            transition: all 0.2s ease;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: var(--md);
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+        
+        .notification-btn, .user-menu-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-sm);
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .notification-btn:hover, .user-menu-btn:hover {
+            background-color: var(--hover-bg);
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background-color: var(--danger);
+            color: white;
+            font-size: 10px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* API状态指示器 */
+        .api-status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .api-status-indicator:hover {
+            background-color: var(--hover-bg);
+        }
+        
+        .api-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+        
+        .api-dot.api-live {
+            background-color: var(--success);
+            box-shadow: 0 0 6px var(--success);
+            animation: pulse 2s infinite;
+        }
+        
+        .api-dot.api-cached {
+            background-color: var(--warning);
+        }
+        
+        .api-dot.api-fallback {
+            background-color: var(--text-secondary);
+        }
+        
+        .api-dot.api-offline {
+            background-color: var(--danger);
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        /* 卡片样式 */
+        .card {
+            background-color: var(--card-bg);
+            border-radius: var(--radius-md);
+            padding: var(--lg);
+            box-shadow: var(--shadow-card);
+            transition: all 0.2s ease;
+        }
+        
+        .card:hover {
+            box-shadow: var(--shadow-hover);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--lg);
+        }
+        
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+        
+        .card-subtitle {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-top: var(--xs);
+        }
+        
+        .card-actions {
+            display: flex;
+            gap: var(--sm);
+        }
+        
+        /* 按钮样式 */
+        .btn {
+            padding: var(--sm) var(--md);
+            border-radius: var(--radius-sm);
+            font-family: var(--font-inter);
+            font-size: 14px;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: var(--sm);
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #4F46E5;
+        }
+        
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+        
+        .btn-secondary:hover {
+            background-color: rgba(99, 102, 241, 0.1);
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #DC2626;
+        }
+        
+        .btn-ghost {
+            background-color: transparent;
+            color: var(--text-secondary);
+        }
+        
+        .btn-ghost:hover {
+            background-color: var(--hover-bg);
+            color: var(--text-primary);
+        }
+        
+        /* 网格系统 */
+        .grid {
+            display: grid;
+            gap: var(--lg);
+        }
+        
+        .grid-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .grid-3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+        
+        .grid-4 {
+            grid-template-columns: repeat(4, 1fr);
+        }
+        
+        /* 数据卡片样式 */
+        .metric-card {
+            text-align: center;
+            padding: var(--lg);
+        }
+        
+        .metric-value {
+            font-family: var(--font-mono);
+            font-size: 32px;
+            font-weight: 600;
+            line-height: 1;
+            margin-bottom: var(--sm);
+        }
+        
+        .metric-label {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+        
+        .metric-change {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--xs);
+            font-size: 14px;
+            margin-top: var(--sm);
+            padding: var(--xs) var(--sm);
+            border-radius: 20px;
+        }
+        
+        .metric-change.positive {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+        
+        .metric-change.negative {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+        
+        /* 表格样式 */
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .data-table th {
+            text-align: left;
+            padding: var(--md);
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .data-table td {
+            padding: var(--md);
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .data-table tbody tr:hover {
+            background-color: var(--hover-bg);
+        }
+        
+        .product-preview {
+            display: flex;
+            align-items: center;
+            gap: var(--md);
+        }
+        
+        .product-image {
+            width: 60px;
+            height: 60px;
+            border-radius: var(--radius-sm);
+            background-color: var(--hover-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+        }
+        
+        .product-info {
+            flex: 1;
+        }
+        
+        .product-name {
+            font-weight: 500;
+            margin-bottom: var(--xs);
+        }
+        
+        .product-category {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        
+        .table-actions {
+            display: flex;
+            gap: var(--sm);
+        }
+        
+        .action-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-sm);
+            background-color: var(--hover-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .action-btn:hover {
+            background-color: var(--border);
+        }
+        
+        /* 图表容器 */
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+        
+        /* 标签样式 */
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            padding: var(--xs) var(--sm);
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .tag-success {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+        
+        .tag-warning {
+            background-color: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+        
+        .tag-danger {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+        
+        /* 待办事项样式 */
+        .todo-item {
+            display: flex;
+            align-items: center;
+            gap: var(--md);
+            padding: var(--md);
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .todo-item:last-child {
+            border-bottom: none;
+        }
+        
+        .todo-checkbox {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            border: 2px solid var(--border);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .todo-checkbox.checked {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+        
+        .todo-content {
+            flex: 1;
+        }
+        
+        .todo-priority {
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+        
+        /* 分页样式 */
+        .pagination {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: var(--lg);
+        }
+        
+        .pagination-info {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+        
+        .pagination-controls {
+            display: flex;
+            align-items: center;
+            gap: var(--sm);
+        }
+        
+        .page-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-sm);
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .page-btn:hover {
+            background-color: var(--hover-bg);
+        }
+        
+        .page-btn.active {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        /* 模态框样式 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal {
+            background-color: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: var(--xl);
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+        }
+        
+        .modal-overlay.active .modal {
+            transform: translateY(0);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--lg);
+        }
+        
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 24px;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-sm);
+        }
+        
+        .modal-close:hover {
+            background-color: var(--hover-bg);
+        }
+        
+        .modal-body {
+            margin-bottom: var(--lg);
+        }
+        
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: var(--md);
+        }
+        
+        /* 表单样式 */
+        .form-group {
+            margin-bottom: var(--lg);
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: var(--sm);
+            font-weight: 500;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: var(--sm) var(--md);
+            background-color: var(--hover-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-family: var(--font-inter);
+            font-size: 14px;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+        }
+        
+        /* 拖拽样式 */
+        .draggable-item {
+            padding: var(--md);
+            background-color: var(--hover-bg);
+            border-radius: var(--radius-sm);
+            margin-bottom: var(--sm);
+            cursor: move;
+            border: 2px dashed transparent;
+        }
+        
+        .draggable-item:hover {
+            border-color: var(--primary);
+        }
+        
+        .drag-over {
+            border: 2px dashed var(--primary) !important;
+            background-color: rgba(99, 102, 241, 0.1);
+        }
+        
+        /* 主图编辑区 */
+        .main-image-editor {
+            background-color: var(--hover-bg);
+            border-radius: var(--radius-sm);
+            height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .text-layer {
+            position: absolute;
+            background-color: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: var(--sm) var(--md);
+            border-radius: var(--radius-sm);
+            cursor: move;
+            user-select: none;
+            min-width: 120px;
+            text-align: center;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 200px;
+            }
+            
+            .main-content {
+                margin-left: 200px;
+            }
+            
+            .grid-4 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none;
+                width: 100%;
+                height: auto;
+                position: fixed;
+                top: 0;
+                left: 0;
+                z-index: 1000;
+            }
+            
+            .sidebar.active {
+                display: flex;
+            }
+            
+            .main-content {
+                margin-left: 0;
+                padding: var(--lg);
+            }
+            
+            .grid-2, .grid-3, .grid-4 {
+                grid-template-columns: 1fr;
+            }
+            
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: var(--md);
+            }
+            
+            .header-actions {
+                width: 100%;
+                flex-wrap: wrap;
+            }
+            
+            .search-input {
+                width: 100%;
+            }
+            
+            .mobile-menu-btn {
+                display: block !important;
+            }
+        }
+        
+        /* 移动端菜单按钮 */
+        .mobile-menu-btn {
+            display: none;
+            position: fixed;
+            bottom: var(--lg);
+            right: var(--lg);
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            font-size: 24px;
+            z-index: 999;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+            cursor: pointer;
+        }
+        
+        /* 页面内容区域 */
+        .page-content {
+            display: none;
+        }
+        
+        .page-content.active {
+            display: block;
+        }
+        
+        /* 加载动画 */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--text-secondary);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* 通知样式 */
+        .notification {
+            position: fixed;
+            top: var(--lg);
+            right: var(--lg);
+            background-color: var(--card-bg);
+            border-radius: var(--radius-sm);
+            padding: var(--md);
+            box-shadow: var(--shadow-hover);
+            z-index: 1001;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            max-width: 300px;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification-success {
+            border-left: 4px solid var(--success);
+        }
+        
+        .notification-error {
+            border-left: 4px solid var(--danger);
+        }
+        
+        .notification-info {
+            border-left: 4px solid var(--primary);
+        }
+        
+        .notification-close {
+            position: absolute;
+            top: var(--sm);
+            right: var(--sm);
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- 侧边栏 -->
+        <div class="sidebar" id="sidebar">
+            <div class="logo-section">
+                <div class="logo">
+                    <div class="logo-icon">智</div>
+                    <span>智运营</span>
+                </div>
+                <div style="font-size: 12px; color: var(--text-secondary); margin-top: var(--xs);">SmartEC</div>
+            </div>
+            
+            <div class="nav-section">
+                <div class="nav-item active" data-page="dashboard">
+                    <div class="nav-icon">📊</div>
+                    <span>Dashboard</span>
+                </div>
+                <div class="nav-item" data-page="competitor">
+                    <div class="nav-icon">🔍</div>
+                    <span>竞品分析</span>
+                </div>
+                <div class="nav-item" data-page="generator">
+                    <div class="nav-icon">🎨</div>
+                    <span>智能生成</span>
+                </div>
+                <div class="nav-item" data-page="advice">
+                    <div class="nav-icon">💡</div>
+                    <span>运营建议</span>
+                </div>
+                <div class="nav-item" data-page="library">
+                    <div class="nav-icon">📁</div>
+                    <span>我的素材</span>
+                </div>
+                <div class="nav-item" data-page="settings">
+                    <div class="nav-icon">⚙️</div>
+                    <span>设置中心</span>
+                </div>
+            </div>
+            
+            <div class="user-section">
+                <div class="user-info">
+                    <div class="user-avatar">张</div>
+                    <div class="user-details">
+                        <div class="user-name">张运营</div>
+                        <div class="user-role">高级运营专员</div>
+                    </div>
+                    <div class="user-menu-btn" id="userMenuBtn">▼</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 主内容区 -->
+        <div class="main-content">
+            <!-- Dashboard 页面 -->
+            <div class="page-content active" id="dashboard-page">
+                <div class="header">
+                    <div>
+                        <h1 class="header-title">Dashboard</h1>
+                        <div class="header-subtitle">今日数据概览与运营动态</div>
+                    </div>
+                    <div class="header-actions">
+                        <div class="search-box">
+                            <div class="search-icon">🔍</div>
+                            <input type="text" class="search-input" id="dashboardSearch" placeholder="搜索商品、竞品或功能...">
+                        </div>
+                        <div id="apiStatusIndicator" class="api-status-indicator" title="数据来源状态">
+                            <span class="api-dot" id="apiStatusDot"></span>
+                            <span id="apiStatusText" style="font-size: 12px; color: var(--text-secondary); white-space: nowrap;">本地数据</span>
+                        </div>
+                        <div class="notification-btn" id="notificationBtn" style="position: relative;">
+                            🔔
+                            <div class="notification-badge" id="notificationBadge">3</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 今日数据概览 -->
+                <div class="grid grid-4" style="margin-bottom: var(--lg);">
+                    <div class="card metric-card" id="metricCompetitors">
+                        <div class="metric-value">12</div>
+                        <div class="metric-label">监控竞品</div>
+                        <div class="metric-change positive">↑ 2个</div>
+                    </div>
+                    <div class="card metric-card" id="metricSales">
+                        <div class="metric-value">+8.5%</div>
+                        <div class="metric-label">销量变化</div>
+                        <div class="metric-change positive">↑ 1.2%</div>
+                    </div>
+                    <div class="card metric-card" id="metricPrice">
+                        <div class="metric-value">35-89</div>
+                        <div class="metric-label">价格区间</div>
+                        <div class="metric-change negative">↓ 5元</div>
+                    </div>
+                    <div class="card metric-card" id="metricConversion">
+                        <div class="metric-value">4.2%</div>
+                        <div class="metric-label">转化预测</div>
+                        <div class="metric-change positive">↑ 0.3%</div>
+                    </div>
+                </div>
+                
+                <div class="grid grid-2" style="gap: var(--lg); margin-bottom: var(--lg);">
+                    <!-- 竞品动态速览 -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-title">竞品动态速览</div>
+                                <div class="card-subtitle">最近24小时竞品变化</div>
+                            </div>
+                            <button class="btn btn-ghost" id="viewAllCompetitorChanges">查看更多</button>
+                        </div>
+                        <div id="competitorChangesList" style="max-height: 300px; overflow-y: auto;">
+                            <!-- 动态内容会由JS填充 -->
+                        </div>
+                    </div>
+                    
+                    <!-- 待办事项 -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-title">待办事项</div>
+                                <div class="card-subtitle">今日需要处理的任务</div>
+                            </div>
+                            <button class="btn btn-ghost" id="addTodoBtn">+ 添加</button>
+                        </div>
+                        <div id="todoList" style="max-height: 300px; overflow-y: auto;">
+                            <!-- 动态内容会由JS填充 -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 行业趋势分析 -->
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">行业趋势分析</div>
+                            <div class="card-subtitle">女装类目近30天数据趋势</div>
+                        </div>
+                        <div class="card-actions">
+                            <button class="btn btn-ghost" id="priceTrendBtn">价格走势</button>
+                            <button class="btn btn-ghost" id="salesTrendBtn">销量分布</button>
+                            <button class="btn btn-primary" id="exportTrendData">导出数据</button>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 竞品分析页面 -->
+            <div class="page-content" id="competitor-page">
+                <div class="header">
+                    <div>
+                        <h1 class="header-title">竞品分析</h1>
+                        <div class="header-subtitle">商品监控、数据采集与对比分析</div>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-primary" id="addCompetitorBtn">🔗 添加竞品链接</button>
+                        <button class="btn btn-secondary" id="batchImportBtn">📁 批量导入</button>
+                        <button class="btn btn-ghost" id="exportDataBtn">📤 导出数据</button>
+                        <button class="btn btn-success" id="aiAnalysisBtn" style="background-color: #10B981; border-color: #10B981;">🤖 AI深度分析</button>
+                    </div>
+                </div>
+                
+                <!-- 筛选条件 -->
+                <div class="card" style="margin-bottom: var(--lg);">
+                    <div style="display: flex; gap: var(--md); align-items: center; flex-wrap: wrap;">
+                        <div style="font-weight: 500; color: var(--text-secondary);">筛选:</div>
+                        <select class="search-input categoryFilter" style="width: auto; padding: var(--sm) var(--md);">
+                            <option value="">类目 ▼</option>
+                            <option value="女装">女装</option>
+                            <option value="美妆">美妆</option>
+                            <option value="数码">数码</option>
+                            <option value="家居">家居</option>
+                        </select>
+                        <select class="search-input priceFilter" style="width: auto; padding: var(--sm) var(--md);">
+                            <option value="">价格区间 ▼</option>
+                            <option value="0-50">0-50元</option>
+                            <option value="50-100">50-100元</option>
+                            <option value="100-200">100-200元</option>
+                        </select>
+                        <select class="search-input salesFilter" style="width: auto; padding: var(--sm) var(--md);">
+                            <option value="">销量 ▼</option>
+                            <option value="high">高到低</option>
+                            <option value="low">低到高</option>
+                        </select>
+                        <select class="search-input timeFilter" style="width: auto; padding: var(--sm) var(--md);">
+                            <option value="">更新时间 ▼</option>
+                            <option value="today">今天</option>
+                            <option value="3days">近3天</option>
+                            <option value="7days">近7天</option>
+                        </select>
+                        <div class="search-box" style="flex: 1; min-width: 200px;">
+                            <div class="search-icon">🔍</div>
+                            <input type="text" class="search-input" id="competitorSearch" placeholder="搜索商品名称或ID...">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 竞品表格 -->
+                <div class="card">
+                    <div class="table-container">
+                        <table class="data-table" id="competitorTable">
+                            <thead>
+                                <tr>
+                                    <th style="width: 40px;"><input type="checkbox" id="selectAllCheckbox"></th>
+                                    <th>商品信息</th>
+                                    <th>售价</th>
+                                    <th>销量</th>
+                                    <th>变化趋势</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="competitorTableBody">
+                                <!-- 动态内容会由JS填充 -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="pagination">
+                        <div class="pagination-info" id="paginationInfo">共 0 条</div>
+                        <div class="pagination-controls" id="paginationControls">
+                            <!-- 动态分页按钮 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 智能生成页面 -->
+            <div class="page-content" id="generator-page">
+                <div class="header">
+                    <div>
+                        <h1 class="header-title">智能生成</h1>
+                        <div class="header-subtitle">主图生成器、详情页生成器与营销素材</div>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-primary" id="templateMarketBtn">🎨 模板市场</button>
+                        <button class="btn btn-secondary" id="aiOptimizeBtn">🔄 AI智能优化</button>
+                    </div>
+                </div>
+                
+                <div style="display: flex; gap: var(--lg); margin-bottom: var(--lg); flex-wrap: wrap;">
+                    <!-- 模板市场 -->
+                    <div class="card" style="width: 300px; min-width: 300px;">
+                        <div class="card-header">
+                            <div class="card-title">模板市场</div>
+                        </div>
+                        <div id="templateList" style="display: flex; flex-direction: column; gap: var(--md);">
+                            <!-- 动态模板列表 -->
+                        </div>
+                    </div>
+                    
+                    <!-- 主图编辑区域 -->
+                    <div class="card" style="flex: 1; min-width: 300px;">
+                        <div class="card-header">
+                            <div class="card-title">主图编辑区域</div>
+                            <div class="card-actions">
+                                <select class="search-input" id="imageSizeSelect" style="width: auto; padding: var(--sm) var(--md);">
+                                    <option value="800x800">800x800 ▼</option>
+                                    <option value="750x1000">750x1000</option>
+                                    <option value="400x400">400x400</option>
+                                </select>
+                                <select class="search-input" id="bgTypeSelect" style="width: auto; padding: var(--sm) var(--md);">
+                                    <option value="transparent">透明背景 ▼</option>
+                                    <option value="white">白色背景</option>
+                                    <option value="gradient">渐变背景</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div style="display: flex; flex-direction: column; gap: var(--lg);">
+                            <!-- 主图预览 -->
+                            <div class="main-image-editor" id="mainImageEditor">
+                                <div style="font-size: 48px; color: var(--text-secondary);">[商品主图]</div>
+                                <div class="text-layer" id="textLayer1" style="top: 20px; left: 20px;">限时特价</div>
+                                <div class="text-layer" id="textLayer2" style="bottom: 20px; right: 20px;">¥59起</div>
+                            </div>
+                            
+                            <!-- 文案编辑 -->
+                            <div>
+                                <div style="font-weight: 500; margin-bottom: var(--sm);">营销文案</div>
+                                <div style="display: flex; gap: var(--md);">
+                                    <input type="text" class="search-input" id="marketingText" placeholder="输入文案..." style="flex: 1;">
+                                    <button class="btn btn-secondary" id="aiOptimizeTextBtn">AI优化</button>
+                                </div>
+                                <div style="margin-top: var(--sm); display: flex; gap: var(--sm);">
+                                    <button class="btn btn-ghost btn-sm" data-text="限时特价">限时特价</button>
+                                    <button class="btn btn-ghost btn-sm" data-text="爆款热卖">爆款热卖</button>
+                                    <button class="btn btn-ghost btn-sm" data-text="买一送一">买一送一</button>
+                                    <button class="btn btn-ghost btn-sm" data-text="新品上市">新品上市</button>
+                                </div>
+                            </div>
+                            
+                            <!-- 操作按钮 -->
+                            <div style="display: flex; gap: var(--md); justify-content: flex-end;">
+                                <button class="btn btn-ghost" id="previewImageBtn">预览</button>
+                                <button class="btn btn-ghost" id="downloadPsdBtn">下载PSD</button>
+                                <button class="btn btn-primary" id="saveToLibraryBtn">保存到素材库</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 详情页生成器 -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">详情页生成器</div>
+                        <div class="card-actions">
+                            <button class="btn btn-secondary" id="aiFillContentBtn">AI智能填充内容</button>
+                            <button class="btn btn-primary" id="exportHtmlBtn">导出HTML</button>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; gap: var(--lg); flex-wrap: wrap;">
+                        <!-- 模块列表 -->
+                        <div style="width: 300px; min-width: 300px;">
+                            <div style="font-weight: 500; margin-bottom: var(--md);">模块列表</div>
+                            <div id="moduleList" style="display: flex; flex-direction: column; gap: var(--sm);">
+                                <!-- 动态模块列表 -->
+                            </div>
+                        </div>
+                        
+                        <!-- 预览区域 -->
+                        <div style="flex: 1; min-width: 300px;">
+                            <div style="font-weight: 500; margin-bottom: var(--md);">预览区域</div>
+                            <div id="detailPreview" style="background-color: var(--hover-bg); border-radius: var(--radius-sm); padding: var(--lg); min-height: 400px; display: flex; flex-direction: column; gap: var(--md);">
+                                <!-- 动态预览内容 -->
+                            </div>
+                            
+                            <div style="display: flex; gap: var(--md); margin-top: var(--lg);">
+                                <button class="btn btn-ghost" id="mobilePreviewBtn">手机预览</button>
+                                <button class="btn btn-ghost" id="desktopPreviewBtn">电脑预览</button>
+                                <button class="btn btn-secondary" id="saveDraftBtn">保存草稿</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 运营建议页面 -->
+            <div class="page-content" id="advice-page">
+                <div class="header">
+                    <div>
+                        <h1 class="header-title">运营建议</h1>
+                        <div class="header-subtitle">智能诊断、策略建议与优化方案</div>
+                    </div>
+                </div>
+                
+                <div class="card" style="margin-bottom: var(--lg);">
+                    <div style="margin-bottom: var(--md); font-weight: 500;">请输入商品链接或上传商品信息:</div>
+                    <div style="display: flex; gap: var(--md);">
+                        <input type="text" class="search-input" id="productLinkInput" placeholder="🔗 请输入淘宝/天猫商品链接..." style="flex: 1;">
+                        <button class="btn btn-primary" id="analyzeProductBtn">开始分析</button>
+                    </div>
+                    <div style="margin-top: var(--md); color: var(--text-secondary); font-size: 12px;">
+                        示例: https://item.taobao.com/item.htm?id=1234567890
+                    </div>
+                </div>
+                
+                <!-- 分析结果 -->
+                <div class="card" id="analysisResultCard" style="display: none;">
+                    <div class="card-header">
+                        <div class="card-title">📊 分析结果</div>
+                        <div class="card-actions">
+                            <span id="analysisStatus" style="color: var(--text-secondary); font-size: 14px;"></span>
+                        </div>
+                    </div>
+                    
+                    <div id="analysisContent" style="display: flex; flex-direction: column; gap: var(--lg);">
+                        <!-- 动态分析内容 -->
+                    </div>
+                    
+                    <div style="display: flex; gap: var(--md); margin-top: var(--lg);">
+                        <button class="btn btn-primary" id="applyAllAdviceBtn">一键应用建议</button>
+                        <button class="btn btn-secondary" id="exportReportBtn">导出报告PDF</button>
+                        <button class="btn btn-ghost" id="generatePlanBtn">生成优化方案</button>
+                    </div>
+                </div>
+                
+                <!-- 加载状态 -->
+                <div class="card" id="analysisLoading" style="text-align: center; padding: var(--2xl); display: none;">
+                    <div class="loading" style="width: 40px; height: 40px; margin: 0 auto var(--lg);"></div>
+                    <div style="font-size: 16px; font-weight: 500; margin-bottom: var(--sm);">正在分析中...</div>
+                    <div style="color: var(--text-secondary);">正在采集竞品数据、分析主图、评估价格策略</div>
+                </div>
+            </div>
+            
+            <!-- 我的素材页面 -->
+            <div class="page-content" id="library-page">
+                <div class="header">
+                    <h1 class="header-title">我的素材库</h1>
+                    <div class="header-actions">
+                        <button class="btn btn-primary" id="uploadMaterialBtn">📤 上传素材</button>
+                        <button class="btn btn-secondary" id="createNewMaterialBtn">🎨 生成新素材</button>
+                    </div>
+                </div>
+                
+                <div class="card" id="materialLibrary" style="min-height: 400px;">
+                    <!-- 动态素材内容 -->
+                </div>
+            </div>
+            
+            <!-- 设置中心页面 -->
+            <div class="page-content" id="settings-page">
+                <div class="header">
+                    <h1 class="header-title">设置中心</h1>
+                </div>
+                
+                <div class="card">
+                    <div style="display: flex; flex-direction: column; gap: var(--lg);">
+                        <div>
+                            <div style="font-weight: 500; margin-bottom: var(--md);">账号管理</div>
+                            <div style="background-color: var(--hover-bg); padding: var(--md); border-radius: var(--radius-sm);">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span>账号设置</span>
+                                    <button class="btn btn-ghost btn-sm" id="editAccountBtn">编辑</button>
+                                </div>
+                                <div style="margin-top: var(--md); display: flex; justify-content: space-between; align-items: center;">
+                                    <span>权限管理</span>
+                                    <button class="btn btn-ghost btn-sm" id="editPermissionsBtn">管理</button>
+                                </div>
+                                <div style="margin-top: var(--md); display: flex; justify-content: space-between; align-items: center;">
+                                    <span>团队成员</span>
+                                    <button class="btn btn-ghost btn-sm" id="manageTeamBtn">查看</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <div style="font-weight: 500; margin-bottom: var(--md);">通知设置</div>
+                            <div style="background-color: var(--hover-bg); padding: var(--md); border-radius: var(--radius-sm);">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--sm);">
+                                    <span>价格变动提醒</span>
+                                    <label class="switch">
+                                        <input type="checkbox" id="priceAlertToggle" checked>
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--sm);">
+                                    <span>竞品上新通知</span>
+                                    <label class="switch">
+                                        <input type="checkbox" id="newProductToggle" checked>
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span>系统消息</span>
+                                    <label class="switch">
+                                        <input type="checkbox" id="systemMsgToggle" checked>
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <div style="font-weight: 500; margin-bottom: var(--md);">API配置</div>
+                            <div style="background-color: var(--hover-bg); padding: var(--md); border-radius: var(--radius-sm);">
+                                <div style="margin-bottom: var(--sm);">数据接口配置</div>
+                                <input type="text" class="form-control" placeholder="API Key" style="margin-bottom: var(--sm);">
+                                <input type="text" class="form-control" placeholder="Secret Key">
+                                <button class="btn btn-secondary" style="margin-top: var(--md); width: 100%;">保存配置</button>
+                            </div>
+                        </div>
+                        <div>
+                            <div style="font-weight: 500; margin-bottom: var(--md);">导出记录</div>
+                            <div style="background-color: var(--hover-bg); padding: var(--md); border-radius: var(--radius-sm);">
+                                <div id="exportHistory">
+                                    <!-- 动态导出记录 -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 移动端菜单按钮 -->
+    <button class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
+    
+    <!-- 模态框 -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal" id="modal">
+            <div class="modal-header">
+                <div class="modal-title" id="modalTitle">标题</div>
+                <button class="modal-close" id="modalClose">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                内容
+            </div>
+            <div class="modal-footer" id="modalFooter">
+                <button class="btn btn-ghost" id="modalCancel">取消</button>
+                <button class="btn btn-primary" id="modalConfirm">确认</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 通知容器 -->
+    <div id="notificationContainer"></div>
+    
+    <script>
+        // ==================== 数据服务层 (Data Service Layer) ====================
+        // API端点配置 — 替换为真实后端地址即可切换到真实数据
+        const API_CONFIG = {
+            baseURL: 'http://localhost:5000', // 本地数据库API基地址
+            endpoints: {
+                competitors: '/api/competitors',
+                competitorChanges: '/api/competitors/changes',
+                todos: '/api/todos',
+                templates: '/api/templates',
+                detailModules: '/api/detail-modules',
+                materials: '/api/materials',
+                dashboardMetrics: '/api/dashboard/metrics',
+                trendChart: '/api/trend/chart',
+                analysisAdvice: '/api/analysis/advice',
+                exportHistory: '/api/exports/history',
+                // 新增电商API端点
+                ecommerceSearch: '/api/ecommerce/search',
+                ecommerceProductDetail: '/api/ecommerce/product',
+                ecommerceStatus: '/api/ecommerce/status',
+                ecommerceEnhancedCompetitors: '/api/ecommerce/competitors/enhanced'
+            },
+            timeout: 5000
+        };
+
+        // 模拟数据 — 与原始数据结构完全一致，作为API失败时的降级回退
+        const MOCK_DATA = {
+            competitors: [
+                { id: 1, name: "2024新款高腰显瘦牛仔短裤", category: "女装", subcategory: "牛仔裤", price: 59, sales: 2300, trend: 15, lastUpdate: "2026-05-25 10:30", image: "👗" },
+                { id: 2, name: "哑光雾面口红持久不脱色", category: "美妆", subcategory: "口红", price: 89, sales: 5100, trend: -3, lastUpdate: "2026-05-25 09:15", image: "💄" },
+                { id: 3, name: "无线蓝牙耳机降噪运动", category: "数码", subcategory: "耳机", price: 45, sales: 8200, trend: 22, lastUpdate: "2026-05-25 08:45", image: "📱" },
+                { id: 4, name: "北欧简约客厅地毯", category: "家居", subcategory: "地毯", price: 129, sales: 1200, trend: 8, lastUpdate: "2026-05-24 16:20", image: "🏠" },
+                { id: 5, name: "夏季薄款防晒衬衫", category: "女装", subcategory: "衬衫", price: 79, sales: 3500, trend: 12, lastUpdate: "2026-05-24 14:10", image: "👚" }
+            ],
+            competitorChanges: [
+                { id: 1, name: "竞品A", action: "降价", amount: "¥10", category: "女装", time: "2小时前" },
+                { id: 2, name: "竞品B", action: "上新主图", amount: "", category: "美妆", time: "4小时前" },
+                { id: 3, name: "竞品C", action: "销量上升", amount: "15%", category: "数码", time: "6小时前" },
+                { id: 4, name: "竞品D", action: "新增SKU", amount: "3个", category: "家居", time: "8小时前" }
+            ],
+            todos: [
+                { id: 1, title: "商品A主图待更新", description: "根据竞品分析结果优化", completed: false },
+                { id: 2, title: "3个竞品需监控", description: "新发现的高销量竞品", completed: false },
+                { id: 3, title: "详情页模板待确认", description: "新品上市需要", completed: false },
+                { id: 4, title: "价格策略分析报告", description: "季度汇报需要", completed: false }
+            ],
+            templates: [
+                { id: 1, name: "简约风", description: "适合品牌商品", selected: true },
+                { id: 2, name: "促销风", description: "适合活动商品", selected: false },
+                { id: 3, name: "轻奢风", description: "适合高价商品", selected: false }
+            ],
+            detailModules: [
+                { id: 1, name: "海报区", icon: "📷", added: true, order: 1 },
+                { id: 2, name: "产品展示", icon: "📦", added: true, order: 2 },
+                { id: 3, name: "特点说明", icon: "✨", added: true, order: 3 },
+                { id: 4, name: "规格参数", icon: "📋", added: true, order: 4 },
+                { id: 5, name: "买家秀", icon: "🖼️", added: false, order: 5 },
+                { id: 6, name: "售后保障", icon: "🛡️", added: false, order: 6 }
+            ],
+            dashboardMetrics: {
+                competitors: { value: "12", change: "↑ 2个", positive: true },
+                sales: { value: "+8.5%", change: "↑ 1.2%", positive: true },
+                price: { value: "35-89", change: "↓ 5元", positive: false },
+                conversion: { value: "4.2%", change: "↑ 0.3%", positive: true }
+            },
+            trendChart: {
+                labels: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'],
+                datasets: [
+                    { label: '价格趋势', data: [65, 59, 80, 81, 56, 55, 40, 45, 60, 70, 75, 80], borderColor: '#6366F1', backgroundColor: 'rgba(99, 102, 241, 0.1)', tension: 0.4, fill: true },
+                    { label: '销量趋势', data: [28, 48, 40, 19, 86, 27, 90, 45, 60, 30, 50, 70], borderColor: '#10B981', backgroundColor: 'rgba(16, 185, 129, 0.1)', tension: 0.4, fill: true }
+                ]
+            },
+            analysisAdvice: {
+                statusTime: '',
+                priceStrategy: null,
+                imageOptimization: null,
+                titleOptimization: null
+            },
+            exportHistory: [
+                { name: '竞品分析报告_2026-05-25', type: 'PDF', size: '2.3MB', time: '今天 10:30' },
+                { name: '价格趋势数据', type: 'Excel', size: '1.8MB', time: '昨天 15:20' },
+                { name: '主图素材包', type: 'ZIP', size: '15.4MB', time: '2026-05-23 09:45' }
+            ]
+        };
+
+        // 通用 fetch 封装：尝试调用真实API，超时/失败时回退到模拟数据
+        async function apiFetch(endpointKey, mockData, options = {}) {
+            const url = API_CONFIG.baseURL + API_CONFIG.endpoints[endpointKey];
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), API_CONFIG.timeout);
+
+            try {
+                const resp = await fetch(url, { signal: controller.signal, ...options });
+                clearTimeout(timeoutId);
+                if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+                const json = await resp.json();
+                return json;
+            } catch (err) {
+                clearTimeout(timeoutId);
+                console.warn(`[DataService] API "${endpointKey}" 不可用，回退到模拟数据:`, err.message);
+                return JSON.parse(JSON.stringify(mockData)); // 深拷贝避免污染原始mock
+            }
+        }
+
+        // 数据服务 — 所有数据获取方法
+        const DataService = {
+            async getCompetitors() {
+                return apiFetch('competitors', MOCK_DATA.competitors);
+            },
+            async getCompetitorChanges() {
+                return apiFetch('competitorChanges', MOCK_DATA.competitorChanges);
+            },
+            async getTodos() {
+                return apiFetch('todos', MOCK_DATA.todos);
+            },
+            async getTemplates() {
+                return apiFetch('templates', MOCK_DATA.templates);
+            },
+            async getDetailModules() {
+                return apiFetch('detailModules', MOCK_DATA.detailModules);
+            },
+            async getDashboardMetrics() {
+                return apiFetch('dashboardMetrics', MOCK_DATA.dashboardMetrics);
+            },
+            async getTrendChart() {
+                return apiFetch('trendChart', MOCK_DATA.trendChart);
+            },
+            async getExportHistory() {
+                return apiFetch('exportHistory', MOCK_DATA.exportHistory);
+            },
+            async getAnalysisAdvice(link) {
+                // 分析建议 — 模拟2-3秒延迟，失败回退到内联生成数据
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), API_CONFIG.timeout + 2000);
+                try {
+                    const resp = await fetch(
+                        API_CONFIG.baseURL + API_CONFIG.endpoints.analysisAdvice + '?link=' + encodeURIComponent(link),
+                        { signal: controller.signal }
+                    );
+                    clearTimeout(timeoutId);
+                    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+                    return await resp.json();
+                } catch (err) {
+                    clearTimeout(timeoutId);
+                    console.warn('[DataService] 分析API不可用，使用本地模拟:', err.message);
+                    return {
+                        statusTime: new Date().toLocaleTimeString(),
+                        priceStrategy: {
+                            currentPrice: '¥59',
+                            range: '35-89元',
+                            suggestion: '52-55 元区间提升价格竞争力',
+                            confidence: '85%',
+                            basis: '竞品价格与销量关系模型'
+                        },
+                        imageOptimization: {
+                            painPoints: '背景复杂、文案过多、卖点不突出',
+                            suggestion: '简洁背景 + 核心卖点放大 + 促销氛围',
+                            references: ['竞品A', '竞品C']
+                        },
+                        titleOptimization: {
+                            highConvKeywords: ['显瘦', '高腰', '新款2024'],
+                            lowEffKeywords: ['厂家直销', '特价'],
+                            suggestedTitle: '2024新款高腰显瘦牛仔短裤女夏薄款修身休闲百搭时尚潮流',
+                            competitorData: [
+                                { name: '竞品A', price: '¥59', sales: '2.3k' },
+                                { name: '竞品B', price: '¥89', sales: '5.1k' },
+                                { name: '竞品C', price: '¥45', sales: '8.2k' },
+                                { name: '竞品D', price: '¥129', sales: '1.2k' }
+                            ]
+                        }
+                    };
+                }
+            },
+            
+            // 新增电商API方法
+            async searchEcommerceProducts(keyword, category = '', minPrice = null, maxPrice = null, limit = 10) {
+                try {
+                    let url = `${API_CONFIG.baseURL}${API_CONFIG.endpoints.ecommerceSearch}?q=${encodeURIComponent(keyword)}&limit=${limit}`;
+                    if (category) url += `&category=${encodeURIComponent(category)}`;
+                    if (minPrice !== null) url += `&min_price=${minPrice}`;
+                    if (maxPrice !== null) url += `&max_price=${maxPrice}`;
+                    
+                    const resp = await fetch(url, { signal: AbortSignal.timeout(API_CONFIG.timeout) });
+                    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+                    return await resp.json();
+                } catch (err) {
+                    console.warn('[DataService] 电商搜索API失败:', err.message);
+                    // 降级到本地搜索
+                    const mockResults = MOCK_DATA.competitors
+                        .filter(item => item.name.toLowerCase().includes(keyword.toLowerCase()))
+                        .slice(0, limit)
+                        .map(item => ({...item, source: 'mock_fallback'}));
+                    
+                    return {
+                        products: mockResults,
+                        metadata: {
+                            count: mockResults.length,
+                            source: 'mock_fallback',
+                            keyword,
+                            timestamp: new Date().toISOString()
+                        }
+                    };
+                }
+            },
+            
+            async getEcommerceProductDetail(productId) {
+                try {
+                    const resp = await fetch(
+                        `${API_CONFIG.baseURL}${API_CONFIG.endpoints.ecommerceProductDetail}/${productId}`,
+                        { signal: AbortSignal.timeout(API_CONFIG.timeout) }
+                    );
+                    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+                    return await resp.json();
+                } catch (err) {
+                    console.warn('[DataService] 商品详情API失败:', err.message);
+                    // 降级到本地数据
+                    const mockItem = MOCK_DATA.competitors.find(item => item.id === productId);
+                    return {
+                        product: mockItem ? {
+                            ...mockItem,
+                            original_price: mockItem.price,
+                            description: `${mockItem.name} - ${mockItem.category}`,
+                            images: [mockItem.image],
+                            shop_info: { name: '模拟店铺', location: '模拟', dsr: 0 },
+                            source: 'mock_fallback'
+                        } : null,
+                        metadata: {
+                            source: 'mock_fallback',
+                            timestamp: new Date().toISOString()
+                        }
+                    };
+                }
+            },
+            
+            async getEcommerceStatus() {
+                try {
+                    const resp = await fetch(
+                        `${API_CONFIG.baseURL}${API_CONFIG.endpoints.ecommerceStatus}`,
+                        { signal: AbortSignal.timeout(API_CONFIG.timeout) }
+                    );
+                    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+                    return await resp.json();
+                } catch (err) {
+                    console.warn('[DataService] 电商状态API失败:', err.message);
+                    return {
+                        rapidapi_enabled: false,
+                        rapidapi_configured: false,
+                        cache_enabled: false,
+                        fallback_enabled: true,
+                        rate_limit: 1,
+                        cache_size: 0,
+                        config_loaded: false,
+                        api_test: { connected: false, reason: 'API不可用' }
+                    };
+                }
+            },
+            
+            async getEnhancedCompetitors() {
+                try {
+                    const resp = await fetch(
+                        `${API_CONFIG.baseURL}${API_CONFIG.endpoints.ecommerceEnhancedCompetitors}`,
+                        { signal: AbortSignal.timeout(API_CONFIG.timeout) }
+                    );
+                    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+                    return await resp.json();
+                } catch (err) {
+                    console.warn('[DataService] 增强竞品API失败，使用普通竞品数据:', err.message);
+                    return {
+                        competitors: MOCK_DATA.competitors.map(item => ({...item, source: 'mock_fallback'})),
+                        metadata: {
+                            total: MOCK_DATA.competitors.length,
+                            api_used: false,
+                            sources: { local: MOCK_DATA.competitors.length },
+                            timestamp: new Date().toISOString()
+                        }
+                    };
+                }
+            },
+
+            // ==================== AI分析接口（新增）====================
+            async getAIAnalysis(type, params) {
+                try {
+                    const resp = await fetch(
+                        `${API_CONFIG.baseURL}/api/ai/chat`,
+                        {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                task_type: type,
+                                query: params.query || '',
+                                params: params
+                            }),
+                            signal: AbortSignal.timeout(API_CONFIG.timeout + 5000) // AI请求可能稍长
+                        }
+                    );
+                    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+                    return await resp.json();
+                } catch (err) {
+                    console.warn('[DataService] AI分析请求失败:', err.message);
+                    return { 
+                        content: 'AI服务暂时不可用，请稍后重试。',
+                        status: 'error',
+                        model_used: 'fallback',
+                        timestamp: new Date().toISOString()
+                    };
+                }
+            },
+
+            // 生成主图提示词
+            async generateImagePrompt(productInfo) {
+                return this.getAIAnalysis('image_prompt', {
+                    productName: productInfo.name || '',
+                    category: productInfo.category || '',
+                    price: productInfo.price || '',
+                    query: `为电商商品"${productInfo.name || ''}"生成主图设计描述`
+                });
+            },
+
+            // 获取优化建议
+            async getOptimizationAdvice(productId, productInfo) {
+                return this.getAIAnalysis('product_optimization', {
+                    productId: productId,
+                    productName: productInfo?.name || '',
+                    category: productInfo?.category || '',
+                    query: `为商品"${productInfo?.name || ''}"生成优化建议`
+                });
+            }
+        };
+
+        // ==================== 全局应用状态 ====================
+        const AppData = {
+            // 以下数据由 DataService 异步加载填充，初始为空/默认值
+            competitors: [],
+            competitorChanges: [],
+            todos: [],
+            templates: [],
+            detailModules: [],
+            materials: [],
+            currentPage: 1,
+            itemsPerPage: 10,
+            selectedCompetitors: new Set()
+        };
+        
+        // ==================== 工具函数 ====================
+        function showNotification(message, type = "info") {
+            const container = document.getElementById('notificationContainer');
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.innerHTML = `
+                <div>${message}</div>
+                <button class="notification-close">&times;</button>
+            `;
+            
+            container.appendChild(notification);
+            
+            // 显示通知
+            setTimeout(() => notification.classList.add('show'), 10);
+            
+            // 关闭按钮事件
+            notification.querySelector('.notification-close').addEventListener('click', () => {
+                notification.classList.remove('show');
+                setTimeout(() => notification.remove(), 300);
+            });
+            
+            // 自动关闭
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.classList.remove('show');
+                    setTimeout(() => notification.remove(), 300);
+                }
+            }, 5000);
+        }
+        
+        function showModal(title, body, confirmText = "确认", cancelText = "取消", onConfirm = null) {
+            const modal = document.getElementById('modal');
+            const overlay = document.getElementById('modalOverlay');
+            const titleEl = document.getElementById('modalTitle');
+            const bodyEl = document.getElementById('modalBody');
+            const confirmBtn = document.getElementById('modalConfirm');
+            const cancelBtn = document.getElementById('modalCancel');
+            
+            titleEl.textContent = title;
+            bodyEl.innerHTML = body;
+            confirmBtn.textContent = confirmText;
+            cancelBtn.textContent = cancelText;
+            
+            // 显示模态框
+            overlay.classList.add('active');
+            
+            // 确认按钮事件
+            const confirmHandler = () => {
+                if (onConfirm) onConfirm();
+                closeModal();
+            };
+            
+            // 取消按钮事件
+            const cancelHandler = () => {
+                closeModal();
+            };
+            
+            confirmBtn.onclick = confirmHandler;
+            cancelBtn.onclick = cancelHandler;
+            document.getElementById('modalClose').onclick = cancelHandler;
+            
+            // ESC键关闭
+            const escHandler = (e) => {
+                if (e.key === 'Escape') cancelHandler();
+            };
+            document.addEventListener('keydown', escHandler);
+            
+            function closeModal() {
+                overlay.classList.remove('active');
+                document.removeEventListener('keydown', escHandler);
+                confirmBtn.onclick = null;
+                cancelBtn.onclick = null;
+            }
+        }
+        
+        function formatNumber(num) {
+            if (num >= 10000) return (num / 10000).toFixed(1) + '万';
+            if (num >= 1000) return (num / 1000).toFixed(1) + 'k';
+            return num.toString();
+        }
+        
+        // ==================== API状态指示器 ====================
+        async function updateApiStatusIndicator() {
+            const dot = document.getElementById('apiStatusDot');
+            const text = document.getElementById('apiStatusText');
+            
+            if (!dot || !text) return;
+            
+            try {
+                const status = await DataService.getEcommerceStatus();
+                
+                if (status.rapidapi_configured && status.api_test && status.api_test.connected) {
+                    dot.className = 'api-dot api-live';
+                    text.textContent = 'API在线';
+                    text.style.color = 'var(--success)';
+                } else if (status.cache_size > 0) {
+                    dot.className = 'api-dot api-cached';
+                    text.textContent = `缓存(${status.cache_size})`;
+                    text.style.color = 'var(--warning)';
+                } else {
+                    dot.className = 'api-dot api-fallback';
+                    text.textContent = '本地数据';
+                    text.style.color = 'var(--text-secondary)';
+                }
+            } catch (err) {
+                dot.className = 'api-dot api-offline';
+                text.textContent = '本地数据';
+                text.style.color = 'var(--text-secondary)';
+            }
+            
+            // 点击打开状态详情
+            const indicator = document.getElementById('apiStatusIndicator');
+            if (indicator) {
+                indicator.onclick = async () => {
+                    try {
+                        const status = await DataService.getEcommerceStatus();
+                        
+                        showModal('数据来源状态', `
+                            <div style="display: flex; flex-direction: column; gap: var(--md);">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span style="font-weight: 500;">RapidAPI 状态</span>
+                                    <span style="color: ${status.rapidapi_configured ? 'var(--success)' : 'var(--danger)'}; font-size: 14px;">
+                                        ${status.rapidapi_configured ? '已配置' : '未配置'}
+                                    </span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span style="font-weight: 500;">API 连接</span>
+                                    <span style="color: ${status.api_test?.connected ? 'var(--success)' : 'var(--danger)'}; font-size: 14px;">
+                                        ${status.api_test?.connected ? '已连接' : (status.api_test?.reason || '未连接')}
+                                    </span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span style="font-weight: 500;">缓存状态</span>
+                                    <span style="font-size: 14px; color: var(--text-secondary);">
+                                        ${status.cache_enabled ? '已启用 (' + status.cache_size + ' 项)' : '未启用'}
+                                    </span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span style="font-weight: 500;">降级策略</span>
+                                    <span style="color: var(--success); font-size: 14px;">
+                                        ${status.fallback_enabled ? '已启用' : '未启用'}
+                                    </span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span style="font-weight: 500;">请求限制</span>
+                                    <span style="font-size: 14px; color: var(--text-secondary);">
+                                        ${status.rate_limit} 次/秒
+                                    </span>
+                                </div>
+                            </div>
+                            <div style="margin-top: var(--md); padding: var(--md); background-color: var(--hover-bg); border-radius: var(--radius-sm); font-size: 12px; color: var(--text-secondary);">
+                                提示：在 config.json 中配置 RapidAPI 密钥后，点击状态指示器可查看详情。未配置时系统自动降级到本地数据。
+                            </div>
+                        `, '关闭', '', null);
+                    } catch (err) {
+                        showNotification('无法获取API状态', 'error');
+                    }
+                };
+            }
+        }
+        
+        // ==================== 页面初始化 ====================
+        async function initDashboard() {
+            // 并行加载所有Dashboard数据
+            const [changes, todos, metrics, chartData] = await Promise.all([
+                DataService.getCompetitorChanges(),
+                DataService.getTodos(),
+                DataService.getDashboardMetrics(),
+                DataService.getTrendChart()
+            ]);
+
+            // 存入全局状态
+            AppData.competitorChanges = changes;
+            AppData.todos = todos;
+
+            // 更新 Dashboard 指标卡片
+            if (metrics) {
+                document.querySelector('#metricCompetitors .metric-value').textContent = metrics.competitors.value;
+                const ccEl = document.querySelector('#metricCompetitors .metric-change');
+                ccEl.textContent = metrics.competitors.change;
+                ccEl.className = 'metric-change ' + (metrics.competitors.positive ? 'positive' : 'negative');
+
+                document.querySelector('#metricSales .metric-value').textContent = metrics.sales.value;
+                const scEl = document.querySelector('#metricSales .metric-change');
+                scEl.textContent = metrics.sales.change;
+                scEl.className = 'metric-change ' + (metrics.sales.positive ? 'positive' : 'negative');
+
+                document.querySelector('#metricPrice .metric-value').textContent = metrics.price.value;
+                const pcEl = document.querySelector('#metricPrice .metric-change');
+                pcEl.textContent = metrics.price.change;
+                pcEl.className = 'metric-change ' + (metrics.price.positive ? 'positive' : 'negative');
+
+                document.querySelector('#metricConversion .metric-value').textContent = metrics.conversion.value;
+                const vcEl = document.querySelector('#metricConversion .metric-change');
+                vcEl.textContent = metrics.conversion.change;
+                vcEl.className = 'metric-change ' + (metrics.conversion.positive ? 'positive' : 'negative');
+            }
+
+            // 更新竞品动态列表
+            const changesList = document.getElementById('competitorChangesList');
+            changesList.innerHTML = AppData.competitorChanges.map(change => `
+                <div class="todo-item">
+                    <div class="todo-content">
+                        <div style="font-weight: 500; margin-bottom: var(--xs);">${change.name} ${change.action} ${change.amount}</div>
+                        <div style="font-size: 12px; color: var(--text-secondary);">${change.category} · ${change.time}</div>
+                    </div>
+                    <div class="tag ${change.action === '降价' ? 'tag-danger' : change.action === '销量上升' ? 'tag-success' : 'tag-warning'}">
+                        ${change.action}
+                    </div>
+                </div>
+            `).join('');
+            
+            // 更新待办事项列表
+            updateTodoList();
+            
+            // 初始化图表（传入已获取的chartData）
+            initTrendChart(chartData);
+            
+            // 事件监听
+            document.getElementById('viewAllCompetitorChanges').addEventListener('click', () => {
+                showNotification('跳转到竞品分析页面查看所有动态', 'info');
+                switchPage('competitor');
+            });
+            
+            document.getElementById('addTodoBtn').addEventListener('click', () => {
+                showModal('添加待办事项', `
+                    <div class="form-group">
+                        <label class="form-label">任务标题</label>
+                        <input type="text" class="form-control" id="todoTitle" placeholder="请输入任务标题">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">任务描述</label>
+                        <textarea class="form-control" id="todoDesc" placeholder="请输入任务描述" rows="3"></textarea>
+                    </div>
+                `, '添加', '取消', () => {
+                    const title = document.getElementById('todoTitle').value;
+                    const desc = document.getElementById('todoDesc').value;
+                    if (title) {
+                        AppData.todos.push({
+                            id: AppData.todos.length + 1,
+                            title,
+                            description: desc,
+                            completed: false
+                        });
+                        updateTodoList();
+                        showNotification('待办事项已添加', 'success');
+                    }
+                });
+            });
+            
+            document.getElementById('priceTrendBtn').addEventListener('click', () => {
+                showNotification('已切换到价格趋势视图', 'info');
+            });
+            
+            document.getElementById('salesTrendBtn').addEventListener('click', () => {
+                showNotification('已切换到销量分布视图', 'info');
+            });
+            
+            document.getElementById('exportTrendData').addEventListener('click', () => {
+                showModal('导出数据', `
+                    <div class="form-group">
+                        <label class="form-label">导出格式</label>
+                        <select class="form-control" id="exportFormat">
+                            <option value="excel">Excel (.xlsx)</option>
+                            <option value="csv">CSV (.csv)</option>
+                            <option value="pdf">PDF (.pdf)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">时间范围</label>
+                        <select class="form-control" id="exportTimeRange">
+                            <option value="30">近30天</option>
+                            <option value="90">近90天</option>
+                            <option value="365">近1年</option>
+                        </select>
+                    </div>
+                `, '导出', '取消', () => {
+                    showNotification('数据导出任务已开始，完成后会通知您下载', 'success');
+                });
+            });
+        }
+        
+        function updateTodoList() {
+            const todoList = document.getElementById('todoList');
+            todoList.innerHTML = AppData.todos.map(todo => `
+                <div class="todo-item">
+                    <div class="todo-checkbox ${todo.completed ? 'checked' : ''}" data-id="${todo.id}">
+                        ${todo.completed ? '✓' : ''}
+                    </div>
+                    <div class="todo-content">
+                        <div style="font-weight: 500; margin-bottom: var(--xs); ${todo.completed ? 'text-decoration: line-through; color: var(--text-secondary);' : ''}">
+                            ${todo.title}
+                        </div>
+                        <div style="font-size: 12px; color: var(--text-secondary);">${todo.description}</div>
+                    </div>
+                </div>
+            `).join('');
+            
+            // 添加勾选事件
+            document.querySelectorAll('.todo-checkbox').forEach(checkbox => {
+                checkbox.addEventListener('click', function() {
+                    const id = parseInt(this.getAttribute('data-id'));
+                    const todo = AppData.todos.find(t => t.id === id);
+                    if (todo) {
+                        todo.completed = !todo.completed;
+                        updateTodoList();
+                        showNotification(`任务"${todo.title}"已${todo.completed ? '完成' : '重新激活'}`, 'success');
+                    }
+                });
+            });
+        }
+        
+        function initTrendChart(chartData = null) {
+            const ctx = document.getElementById('trendChart').getContext('2d');
+            if (window.trendChart) window.trendChart.destroy();
+            
+            // 使用传入的chartData，若为空则使用MOCK_DATA中的默认数据
+            const dataSource = chartData || MOCK_DATA.trendChart;
+            
+            window.trendChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: dataSource.labels,
+                    datasets: dataSource.datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#94A3B8'
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                color: 'rgba(71, 85, 105, 0.3)'
+                            },
+                            ticks: {
+                                color: '#94A3B8'
+                            }
+                        },
+                        y: {
+                            grid: {
+                                color: 'rgba(71, 85, 105, 0.3)'
+                            },
+                            ticks: {
+                                color: '#94A3B8'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // ==================== 竞品分析页面 ====================
+        async function initCompetitorPage() {
+            // 显示API状态指示器
+            updateApiStatusIndicator();
+            
+            // 加载竞品数据 - 优先使用增强API
+            if (AppData.competitors.length === 0) {
+                try {
+                    const enhancedData = await DataService.getEnhancedCompetitors();
+                    AppData.competitors = enhancedData.competitors || [];
+                    
+                    // 显示数据来源信息
+                    if (enhancedData.metadata) {
+                        const sourceInfo = enhancedData.metadata.sources || {};
+                        const total = enhancedData.metadata.total || 0;
+                        
+                        let sourceText = '数据来源: ';
+                        if (sourceInfo.api_live > 0) sourceText += `API实时 ${sourceInfo.api_live}个, `;
+                        if (sourceInfo.api_cached > 0) sourceText += `API缓存 ${sourceInfo.api_cached}个, `;
+                        if (sourceInfo.local > 0) sourceText += `本地 ${sourceInfo.local}个`;
+                        
+                        showNotification(`已加载${total}个竞品 (${sourceText})`, 'info');
+                    }
+                } catch (err) {
+                    console.warn('增强竞品API失败，使用普通竞品数据:', err);
+                    AppData.competitors = await DataService.getCompetitors();
+                    showNotification('使用本地竞品数据', 'warning');
+                }
+            }
+            
+            // 初始化表格
+            updateCompetitorTable();
+            
+            // 全选/全不选
+            document.getElementById('selectAllCheckbox').addEventListener('change', function() {
+                const checkboxes = document.querySelectorAll('#competitorTableBody input[type="checkbox"]');
+                checkboxes.forEach(cb => {
+                    cb.checked = this.checked;
+                    const id = parseInt(cb.value);
+                    if (this.checked) {
+                        AppData.selectedCompetitors.add(id);
+                    } else {
+                        AppData.selectedCompetitors.delete(id);
+                    }
+                });
+                updateSelectedCount();
+            });
+            
+            // 筛选事件
+            document.querySelectorAll('.categoryFilter, .priceFilter, .salesFilter, .timeFilter, #competitorSearch').forEach(filter => {
+                filter.addEventListener('change', updateCompetitorTable);
+                if (filter.tagName === 'INPUT') {
+                    filter.addEventListener('input', updateCompetitorTable);
+                }
+            });
+            
+            // 按钮事件
+            document.getElementById('addCompetitorBtn').addEventListener('click', () => {
+                showModal('添加竞品链接', `
+                    <div class="form-group">
+                        <label class="form-label">商品链接</label>
+                        <input type="text" class="form-control" id="productLink" placeholder="https://item.taobao.com/item.htm?id=...">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">商品名称（可选）</label>
+                        <input type="text" class="form-control" id="productName" placeholder="自动从链接获取">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">监控频率</label>
+                        <select class="form-control" id="monitorFrequency">
+                            <option value="hourly">每小时</option>
+                            <option value="daily" selected>每天</option>
+                            <option value="weekly">每周</option>
+                        </select>
+                    </div>
+                `, '开始监控', '取消', () => {
+                    const link = document.getElementById('productLink').value;
+                    if (link) {
+                        showNotification('竞品链接已添加，开始监控数据...', 'success');
+                        // 模拟添加新竞品
+                        setTimeout(() => {
+                            AppData.competitors.push({
+                                id: AppData.competitors.length + 1,
+                                name: "新监控商品",
+                                category: "其他",
+                                subcategory: "新品",
+                                price: Math.floor(Math.random() * 100) + 50,
+                                sales: Math.floor(Math.random() * 5000) + 1000,
+                                trend: Math.floor(Math.random() * 30) - 10,
+                                lastUpdate: new Date().toLocaleDateString(),
+                                image: "🆕"
+                            });
+                            updateCompetitorTable();
+                            showNotification('新竞品数据已采集完成', 'success');
+                        }, 2000);
+                    }
+                });
+            });
+            
+            document.getElementById('batchImportBtn').addEventListener('click', () => {
+                showModal('批量导入竞品', `
+                    <div class="form-group">
+                        <label class="form-label">导入方式</label>
+                        <select class="form-control" id="importMethod">
+                            <option value="excel">Excel文件</option>
+                            <option value="text">文本粘贴</option>
+                            <option value="api">API接口</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="excelUpload" style="display: block;">
+                        <label class="form-label">选择Excel文件</label>
+                        <input type="file" class="form-control" accept=".xlsx,.xls,.csv">
+                        <div style="font-size: 12px; color: var(--text-secondary); margin-top: var(--xs);">支持.xlsx, .xls, .csv格式</div>
+                    </div>
+                    <div class="form-group" id="textPaste" style="display: none;">
+                        <label class="form-label">粘贴商品链接（每行一个）</label>
+                        <textarea class="form-control" rows="5" placeholder="https://item.taobao.com/item.htm?id=1&#10;https://item.taobao.com/item.htm?id=2&#10;https://item.taobao.com/item.htm?id=3"></textarea>
+                    </div>
+                `, '开始导入', '取消', () => {
+                    showNotification('批量导入任务已开始，请稍后查看结果', 'info');
+                });
+                
+                // 切换导入方式
+                document.getElementById('importMethod').addEventListener('change', function() {
+                    document.getElementById('excelUpload').style.display = this.value === 'excel' ? 'block' : 'none';
+                    document.getElementById('textPaste').style.display = this.value === 'text' ? 'block' : 'none';
+                });
+            });
+            
+            document.getElementById('exportDataBtn').addEventListener('click', () => {
+                if (AppData.selectedCompetitors.size === 0) {
+                    showNotification('请先选择要导出的竞品', 'error');
+                    return;
+                }
+                
+                showModal('导出数据', `
+                    <div class="form-group">
+                        <label class="form-label">导出格式</label>
+                        <select class="form-control" id="exportFormat">
+                            <option value="excel">Excel (.xlsx)</option>
+                            <option value="csv">CSV (.csv)</option>
+                            <option value="json">JSON (.json)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">包含字段</label>
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--sm);">
+                            <label style="display: flex; align-items: center; gap: var(--xs);">
+                                <input type="checkbox" checked> 商品信息
+                            </label>
+                            <label style="display: flex; align-items: center; gap: var(--xs);">
+                                <input type="checkbox" checked> 价格
+                            </label>
+                            <label style="display: flex; align-items: center; gap: var(--xs);">
+                                <input type="checkbox" checked> 销量
+                            </label>
+                            <label style="display: flex; align-items: center; gap: var(--xs);">
+                                <input type="checkbox" checked> 趋势
+                            </label>
+                            <label style="display: flex; align-items: center; gap: var(--xs);">
+                                <input type="checkbox"> 评价数
+                            </label>
+                            <label style="display: flex; align-items: center; gap: var(--xs);">
+                                <input type="checkbox"> DSR评分
+                            </label>
+                        </div>
+                    </div>
+                `, '导出', '取消', () => {
+                    showNotification(`已导出 ${AppData.selectedCompetitors.size} 个竞品数据`, 'success');
+                });
+            });
+            
+            // AI深度分析按钮
+            document.getElementById('aiAnalysisBtn').addEventListener('click', async () => {
+                if (AppData.competitors.length === 0) {
+                    showNotification('暂无竞品数据，请先添加竞品', 'error');
+                    return;
+                }
+                
+                showNotification('正在调用AI进行深度分析...', 'info');
+                
+                // 构建分析参数
+                const selectedComps = AppData.selectedCompetitors.size > 0
+                    ? AppData.competitors.filter(c => AppData.selectedCompetitors.has(c.id))
+                    : AppData.competitors.slice(0, 5);
+                
+                const compSummary = selectedComps.map(c => ({
+                    name: c.name,
+                    category: c.category,
+                    price: c.price,
+                    sales: c.sales,
+                    trend: c.trend
+                }));
+                
+                try {
+                    const result = await DataService.getAIAnalysis('data_analysis', {
+                        productName: selectedComps[0]?.name || '竞品',
+                        category: selectedComps[0]?.category || '',
+                        query: `分析以下竞品数据：${JSON.stringify(compSummary)}`,
+                        competitors: compSummary
+                    });
+                    
+                    const content = result.content || 'AI分析结果为空';
+                    const modelInfo = result.model_used || 'unknown';
+                    const statusInfo = result.status === 'fallback' ? ' (离线模板)' : 
+                                       result.status === 'cached' ? ' (缓存)' : '';
+                    
+                    showModal(`AI深度分析报告${statusInfo}`, `
+                        <div style="max-height: 500px; overflow-y: auto; line-height: 1.8;">
+                            <div style="margin-bottom: var(--md); font-size: 12px; color: var(--text-secondary);">
+                                模型: ${modelInfo} | 状态: ${result.status || 'unknown'}
+                            </div>
+                            <div style="white-space: pre-wrap;">${content}</div>
+                        </div>
+                    `, '关闭', '', null);
+                    
+                    showNotification('AI分析完成', 'success');
+                } catch (err) {
+                    console.error('AI分析失败:', err);
+                    showNotification('AI分析失败，请稍后重试', 'error');
+                }
+            });
+            
+            // 初始化分页
+            updatePagination();
+        }
+        
+        function updateCompetitorTable() {
+            const tableBody = document.getElementById('competitorTableBody');
+            const category = document.querySelector('.categoryFilter').value;
+            const price = document.querySelector('.priceFilter').value;
+            const sales = document.querySelector('.salesFilter').value;
+            const time = document.querySelector('.timeFilter').value;
+            const search = document.getElementById('competitorSearch').value.toLowerCase();
+            
+            // 筛选数据
+            let filtered = AppData.competitors.filter(comp => {
+                if (category && comp.category !== category) return false;
+                if (price) {
+                    const [min, max] = price.split('-').map(Number);
+                    if (comp.price < min || comp.price > max) return false;
+                }
+                if (search && !comp.name.toLowerCase().includes(search) && !comp.category.toLowerCase().includes(search)) return false;
+                return true;
+            });
+            
+            // 排序
+            if (sales === 'high') {
+                filtered.sort((a, b) => b.sales - a.sales);
+            } else if (sales === 'low') {
+                filtered.sort((a, b) => a.sales - b.sales);
+            }
+            
+            // 分页
+            const totalItems = filtered.length;
+            const totalPages = Math.ceil(totalItems / AppData.itemsPerPage);
+            const start = (AppData.currentPage - 1) * AppData.itemsPerPage;
+            const end = start + AppData.itemsPerPage;
+            const pagedData = filtered.slice(start, end);
+            
+            // 更新表格
+            tableBody.innerHTML = pagedData.map(comp => `
+                <tr>
+                    <td><input type="checkbox" value="${comp.id}" ${AppData.selectedCompetitors.has(comp.id) ? 'checked' : ''}></td>
+                    <td>
+                        <div class="product-preview">
+                            <div class="product-image">${comp.image}</div>
+                            <div class="product-info">
+                                <div class="product-name">${comp.name}</div>
+                                <div class="product-category">${comp.category} · ${comp.subcategory}
+                                    ${comp.source === 'api_live' ? ' <span style="color: var(--success); font-size: 10px;">(API实时)</span>' : 
+                                      comp.source === 'api_cached' ? ' <span style="color: var(--warning); font-size: 10px;">(API缓存)</span>' : 
+                                      comp.source === 'local_fallback' ? ' <span style="color: var(--text-secondary); font-size: 10px;">(本地数据)</span>' : ''}
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                    <td style="font-family: var(--font-mono);">¥${comp.price}</td>
+                    <td style="font-family: var(--font-mono);">${formatNumber(comp.sales)}</td>
+                    <td><span class="metric-change ${comp.trend > 0 ? 'positive' : 'negative'}">${comp.trend > 0 ? '↑' : '↓'} ${Math.abs(comp.trend)}%</span></td>
+                    <td>
+                        <div class="table-actions">
+                            <div class="action-btn" title="查看详情" data-id="${comp.id}">👁</div>
+                            <div class="action-btn" title="编辑" data-id="${comp.id}">✏</div>
+                            <div class="action-btn" title="删除" data-id="${comp.id}">🗑</div>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+            
+            // 更新分页信息
+            document.getElementById('paginationInfo').textContent = `共 ${totalItems} 条`;
+            updatePagination(totalPages);
+            
+            // 添加事件监听
+            document.querySelectorAll('#competitorTableBody input[type="checkbox"]').forEach(cb => {
+                cb.addEventListener('change', function() {
+                    const id = parseInt(this.value);
+                    if (this.checked) {
+                        AppData.selectedCompetitors.add(id);
+                    } else {
+                        AppData.selectedCompetitors.delete(id);
+                        document.getElementById('selectAllCheckbox').checked = false;
+                    }
+                    updateSelectedCount();
+                });
+            });
+            
+            // 操作按钮事件
+            document.querySelectorAll('.action-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = parseInt(this.getAttribute('data-id'));
+                    const action = this.getAttribute('title');
+                    const comp = AppData.competitors.find(c => c.id === id);
+                    
+                    if (action === '查看详情') {
+                        showModal(`商品详情 - ${comp.name}`, `
+                            <div style="text-align: center; margin-bottom: var(--lg);">
+                                <div style="font-size: 48px; margin-bottom: var(--sm);">${comp.image}</div>
+                                <div style="font-weight: 500;">${comp.name}</div>
+                                <div style="color: var(--text-secondary);">${comp.category} · ${comp.subcategory}</div>
+                            </div>
+                            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--md);">
+                                <div>
+                                    <div style="font-size: 12px; color: var(--text-secondary);">当前价格</div>
+                                    <div style="font-family: var(--font-mono); font-size: 24px; font-weight: 600;">¥${comp.price}</div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 12px; color: var(--text-secondary);">累计销量</div>
+                                    <div style="font-family: var(--font-mono); font-size: 24px; font-weight: 600;">${formatNumber(comp.sales)}</div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 12px; color: var(--text-secondary);">趋势变化</div>
+                                    <div style="font-family: var(--font-mono); font-size: 24px; font-weight: 600; color: ${comp.trend > 0 ? 'var(--success)' : 'var(--danger)'}">
+                                        ${comp.trend > 0 ? '+' : ''}${comp.trend}%
+                                    </div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 12px; color: var(--text-secondary);">最后更新</div>
+                                    <div style="font-size: 14px; font-weight: 500;">${comp.lastUpdate}</div>
+                                </div>
+                            </div>
+                        `, '关闭', '', null);
+                    } else if (action === '编辑') {
+                        showModal(`编辑商品 - ${comp.name}`, `
+                            <div class="form-group">
+                                <label class="form-label">商品名称</label>
+                                <input type="text" class="form-control" value="${comp.name}">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">价格</label>
+                                <input type="number" class="form-control" value="${comp.price}">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">销量</label>
+                                <input type="number" class="form-control" value="${comp.sales}">
+                            </div>
+                        `, '保存', '取消', () => {
+                            showNotification('商品信息已更新', 'success');
+                        });
+                    } else if (action === '删除') {
+                        showModal('确认删除', `确定要删除"${comp.name}"吗？此操作不可撤销。`, '删除', '取消', () => {
+                            AppData.competitors = AppData.competitors.filter(c => c.id !== id);
+                            AppData.selectedCompetitors.delete(id);
+                            updateCompetitorTable();
+                            showNotification('商品已删除', 'success');
+                        });
+                    }
+                });
+            });
+        }
+        
+        function updatePagination(totalPages = 1) {
+            const controls = document.getElementById('paginationControls');
+            let html = '<div class="page-btn" id="prevPage">‹</div>';
+            
+            for (let i = 1; i <= Math.min(totalPages, 5); i++) {
+                html += `<div class="page-btn ${i === AppData.currentPage ? 'active' : ''}" data-page="${i}">${i}</div>`;
+            }
+            
+            if (totalPages > 5) {
+                html += '<div class="page-btn">...</div>';
+                html += `<div class="page-btn" data-page="${totalPages}">${totalPages}</div>`;
+            }
+            
+            html += '<div class="page-btn" id="nextPage">›</div>';
+            controls.innerHTML = html;
+            
+            // 分页事件
+            document.querySelectorAll('.page-btn[data-page]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    AppData.currentPage = parseInt(this.getAttribute('data-page'));
+                    updateCompetitorTable();
+                });
+            });
+            
+            document.getElementById('prevPage').addEventListener('click', () => {
+                if (AppData.currentPage > 1) {
+                    AppData.currentPage--;
+                    updateCompetitorTable();
+                }
+            });
+            
+            document.getElementById('nextPage').addEventListener('click', () => {
+                if (AppData.currentPage < totalPages) {
+                    AppData.currentPage++;
+                    updateCompetitorTable();
+                }
+            });
+        }
+        
+        function updateSelectedCount() {
+            // 可以在这里更新选中数量的显示
+        }
+        
+        // ==================== 智能生成页面 ====================
+        async function initGeneratorPage() {
+            // 加载模板和模块数据
+            if (AppData.templates.length === 0) {
+                const [templates, modules] = await Promise.all([
+                    DataService.getTemplates(),
+                    DataService.getDetailModules()
+                ]);
+                AppData.templates = templates;
+                AppData.detailModules = modules;
+            }
+            
+            // 初始化模板列表
+            updateTemplateList();
+            
+            // 初始化详情页模块
+            updateModuleList();
+            updateDetailPreview();
+            
+            // 模板选择事件
+            document.getElementById('templateList').addEventListener('click', (e) => {
+                const templateItem = e.target.closest('.template-item');
+                if (templateItem) {
+                    const id = parseInt(templateItem.getAttribute('data-id'));
+                    AppData.templates.forEach(t => t.selected = t.id === id);
+                    updateTemplateList();
+                    showNotification(`已切换到"${AppData.templates.find(t => t.id === id).name}"模板`, 'success');
+                }
+            });
+            
+            // 主图编辑事件
+            initImageEditor();
+            
+            // 营销文案按钮
+            document.querySelectorAll('[data-text]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.getElementById('marketingText').value = this.getAttribute('data-text');
+                });
+            });
+            
+            // AI优化文案 - 调用真实AI
+            document.getElementById('aiOptimizeTextBtn').addEventListener('click', async () => {
+                const text = document.getElementById('marketingText').value;
+                if (!text) {
+                    showNotification('请输入要优化的文案', 'error');
+                    return;
+                }
+                
+                showNotification('正在使用AI优化文案...', 'info');
+                
+                try {
+                    const result = await DataService.getAIAnalysis('advice_generation', {
+                        productName: '当前商品',
+                        category: '女装',
+                        query: `请优化以下电商营销文案，生成更有吸引力的版本：${text}`
+                    });
+                    
+                    const content = result.content || text;
+                    const optimized = content.replace(/^[\s\S]*?(优化后的文案[：:]?\s*)/i, '').trim() || content.trim();
+                    
+                    document.getElementById('marketingText').value = optimized.substring(0, 200);
+                    
+                    const modelInfo = result.model_used || 'unknown';
+                    const statusInfo = result.status === 'fallback' ? ' (离线模板)' : '';
+                    showNotification(`文案优化完成 (${modelInfo}${statusInfo})`, 'success');
+                } catch (err) {
+                    console.error('AI优化文案失败:', err);
+                    showNotification('AI优化文案失败', 'error');
+                }
+            });
+            
+            // 操作按钮
+            document.getElementById('previewImageBtn').addEventListener('click', () => {
+                showModal('主图预览', `
+                    <div style="text-align: center;">
+                        <div style="background-color: var(--hover-bg); border-radius: var(--radius-sm); padding: var(--lg); margin-bottom: var(--lg);">
+                            <div style="font-size: 24px;">主图预览</div>
+                            <div style="margin-top: var(--md); font-size: 48px;">🛍️</div>
+                            <div style="margin-top: var(--md);">${document.getElementById('marketingText').value || '限时特价'}</div>
+                        </div>
+                        <div style="color: var(--text-secondary); font-size: 14px;">预览效果仅供参考，实际生成效果更佳</div>
+                    </div>
+                `, '关闭', '', null);
+            });
+            
+            document.getElementById('downloadPsdBtn').addEventListener('click', () => {
+                showNotification('PSD文件生成中，请稍候...', 'info');
+                setTimeout(() => {
+                    showNotification('PSD文件已生成，开始下载', 'success');
+                }, 2000);
+            });
+            
+            document.getElementById('saveToLibraryBtn').addEventListener('click', () => {
+                const material = {
+                    id: AppData.materials.length + 1,
+                    name: `主图_${new Date().toLocaleDateString()}`,
+                    type: 'image',
+                    size: document.getElementById('imageSizeSelect').value,
+                    createdAt: new Date().toLocaleString()
+                };
+                AppData.materials.push(material);
+                showNotification('主图已保存到素材库', 'success');
+            });
+            
+            // 详情页AI填充 - 调用真实AI
+            document.getElementById('aiFillContentBtn').addEventListener('click', async () => {
+                showNotification('正在使用AI智能填充详情页内容...', 'info');
+                
+                try {
+                    const addedModules = AppData.detailModules.filter(m => m.added);
+                    const moduleNames = addedModules.map(m => m.name).join('、') || '通用模块';
+                    
+                    const result = await DataService.getOptimizationAdvice('generator', {
+                        name: '详情页商品',
+                        category: '女装',
+                        modules: moduleNames
+                    });
+                    
+                    const content = result.content || 'AI填充结果为空';
+                    const modelInfo = result.model_used || 'unknown';
+                    const statusInfo = result.status === 'fallback' ? ' (离线模板)' : '';
+                    
+                    showModal(`AI详情页优化建议 (${modelInfo}${statusInfo})`, `
+                        <div style="max-height: 500px; overflow-y: auto; line-height: 1.8; padding: var(--md);">
+                            <div style="white-space: pre-wrap;">${content}</div>
+                        </div>
+                    `, '关闭', '', null);
+                    
+                    showNotification('AI详情页优化建议已生成', 'success');
+                } catch (err) {
+                    console.error('AI填充失败:', err);
+                    showNotification('AI填充失败，请稍后重试', 'error');
+                }
+            });
+            
+            // 导出HTML
+            document.getElementById('exportHtmlBtn').addEventListener('click', () => {
+                showModal('导出HTML', `
+                    <div class="form-group">
+                        <label class="form-label">导出选项</label>
+                        <div style="margin-bottom: var(--sm);">
+                            <label style="display: flex; align-items: center; gap: var(--xs);">
+                                <input type="checkbox" checked> 包含CSS样式
+                            </label>
+                        </div>
+                        <div style="margin-bottom: var(--sm);">
+                            <label style="display: flex; align-items: center; gap: var(--xs);">
+                                <input type="checkbox" checked> 压缩代码
+                            </label>
+                        </div>
+                        <div>
+                            <label style="display: flex; align-items: center; gap: var(--xs);">
+                                <input type="checkbox"> 包含响应式代码
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">文件名称</label>
+                        <input type="text" class="form-control" value="详情页_${new Date().toLocaleDateString()}.html">
+                    </div>
+                `, '导出', '取消', () => {
+                    showNotification('HTML文件生成中，请稍候...', 'info');
+                    setTimeout(() => {
+                        showNotification('HTML文件已生成，开始下载', 'success');
+                    }, 2000);
+                });
+            });
+            
+            // 预览按钮
+            document.getElementById('mobilePreviewBtn').addEventListener('click', () => {
+                showModal('手机预览', `
+                    <div style="background-color: #f5f5f5; border-radius: var(--radius-sm); padding: var(--lg); text-align: center; color: #333;">
+                        <div style="font-size: 14px; color: #666; margin-bottom: var(--sm);">手机预览模式</div>
+                        <div style="width: 320px; height: 568px; background-color: white; margin: 0 auto; border-radius: 20px; padding: var(--lg); overflow-y: auto;">
+                            <div style="font-size: 18px; font-weight: 600; margin-bottom: var(--lg);">商品详情页</div>
+                            <div style="height: 200px; background-color: #eee; border-radius: var(--radius-sm); margin-bottom: var(--lg);"></div>
+                            <div style="text-align: left;">
+                                <div style="font-weight: 500; margin-bottom: var(--sm);">商品特点</div>
+                                <ul style="color: #666;">
+                                    <li>特点1</li>
+                                    <li>特点2</li>
+                                    <li>特点3</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                `, '关闭', '', null);
+            });
+            
+            document.getElementById('desktopPreviewBtn').addEventListener('click', () => {
+                showModal('电脑预览', `
+                    <div style="background-color: var(--hover-bg); border-radius: var(--radius-sm); padding: var(--lg);">
+                        <div style="font-size: 14px; color: var(--text-secondary); margin-bottom: var(--sm);">电脑预览模式</div>
+                        <div style="width: 100%; height: 400px; background-color: var(--card-bg); border-radius: var(--radius-sm); padding: var(--lg); overflow-y: auto;">
+                            <div style="font-size: 24px; font-weight: 600; margin-bottom: var(--lg);">商品详情页</div>
+                            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--lg);">
+                                <div style="background-color: var(--dark-bg); height: 200px; border-radius: var(--radius-sm);"></div>
+                                <div>
+                                    <div style="font-weight: 500; margin-bottom: var(--sm);">商品信息</div>
+                                    <div style="color: var(--text-secondary);">这里是商品详细信息...</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `, '关闭', '', null);
+            });
+            
+            document.getElementById('saveDraftBtn').addEventListener('click', () => {
+                showNotification('详情页草稿已保存', 'success');
+            });
+        }
+        
+        function updateTemplateList() {
+            const templateList = document.getElementById('templateList');
+            templateList.innerHTML = AppData.templates.map(template => `
+                <div class="template-item" data-id="${template.id}" style="padding: var(--md); border: 2px solid ${template.selected ? 'var(--primary)' : 'var(--border)'}; border-radius: var(--radius-sm); cursor: pointer; background-color: ${template.selected ? 'rgba(99, 102, 241, 0.1)' : 'transparent'}">
+                    <div style="font-weight: 500; margin-bottom: var(--xs);">${template.name}</div>
+                    <div style="font-size: 12px; color: var(--text-secondary);">${template.description}</div>
+                </div>
+            `).join('');
+        }
+        
+        function initImageEditor() {
+            const editor = document.getElementById('mainImageEditor');
+            const textLayers = document.querySelectorAll('.text-layer');
+            
+            textLayers.forEach(layer => {
+                let isDragging = false;
+                let offsetX, offsetY;
+                
+                layer.addEventListener('mousedown', startDrag);
+                layer.addEventListener('touchstart', startDrag);
+                
+                function startDrag(e) {
+                    isDragging = true;
+                    const rect = layer.getBoundingClientRect();
+                    
+                    if (e.type === 'mousedown') {
+                        offsetX = e.clientX - rect.left;
+                        offsetY = e.clientY - rect.top;
+                        document.addEventListener('mousemove', drag);
+                        document.addEventListener('mouseup', stopDrag);
+                    } else {
+                        const touch = e.touches[0];
+                        offsetX = touch.clientX - rect.left;
+                        offsetY = touch.clientY - rect.top;
+                        document.addEventListener('touchmove', drag);
+                        document.addEventListener('touchend', stopDrag);
+                    }
+                    
+                    e.preventDefault();
+                }
+                
+                function drag(e) {
+                    if (!isDragging) return;
+                    
+                    let clientX, clientY;
+                    if (e.type === 'mousemove') {
+                        clientX = e.clientX;
+                        clientY = e.clientY;
+                    } else {
+                        const touch = e.touches[0];
+                        clientX = touch.clientX;
+                        clientY = touch.clientY;
+                    }
+                    
+                    const editorRect = editor.getBoundingClientRect();
+                    const x = clientX - editorRect.left - offsetX;
+                    const y = clientY - editorRect.top - offsetY;
+                    
+                    // 限制在编辑器范围内
+                    const maxX = editorRect.width - layer.offsetWidth;
+                    const maxY = editorRect.height - layer.offsetHeight;
+                    
+                    layer.style.left = Math.max(0, Math.min(x, maxX)) + 'px';
+                    layer.style.top = Math.max(0, Math.min(y, maxY)) + 'px';
+                }
+                
+                function stopDrag() {
+                    isDragging = false;
+                    document.removeEventListener('mousemove', drag);
+                    document.removeEventListener('mouseup', stopDrag);
+                    document.removeEventListener('touchmove', drag);
+                    document.removeEventListener('touchend', stopDrag);
+                }
+            });
+            
+            // 背景类型变化
+            document.getElementById('bgTypeSelect').addEventListener('change', function() {
+                const bgColors = {
+                    transparent: 'transparent',
+                    white: '#ffffff',
+                    gradient: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
+                };
+                editor.style.backgroundColor = bgColors[this.value];
+            });
+        }
+        
+        function updateModuleList() {
+            const moduleList = document.getElementById('moduleList');
+            moduleList.innerHTML = AppData.detailModules.map(module => `
+                <div class="draggable-item module-item" data-id="${module.id}" draggable="true">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span>${module.icon} ${module.name}</span>
+                        <span style="color: ${module.added ? 'var(--success)' : 'var(--text-secondary)'};">${module.added ? '○ 已添加' : '○ 可添加'}</span>
+                    </div>
+                </div>
+            `).join('');
+            
+            // 拖拽功能
+            Sortable.create(moduleList, {
+                animation: 150,
+                onEnd: function(evt) {
+                    // 更新模块顺序
+                    const modules = Array.from(moduleList.children);
+                    modules.forEach((item, index) => {
+                        const id = parseInt(item.getAttribute('data-id'));
+                        const module = AppData.detailModules.find(m => m.id === id);
+                        if (module) module.order = index + 1;
+                    });
+                    updateDetailPreview();
+                }
+            });
+            
+            // 点击添加/移除模块
+            moduleList.addEventListener('click', (e) => {
+                const moduleItem = e.target.closest('.module-item');
+                if (moduleItem) {
+                    const id = parseInt(moduleItem.getAttribute('data-id'));
+                    const module = AppData.detailModules.find(m => m.id === id);
+                    if (module) {
+                        module.added = !module.added;
+                        updateModuleList();
+                        updateDetailPreview();
+                        showNotification(`${module.name}已${module.added ? '添加' : '移除'}`, 'success');
+                    }
+                }
+            });
+        }
+        
+        function updateDetailPreview() {
+            const preview = document.getElementById('detailPreview');
+            const addedModules = AppData.detailModules
+                .filter(m => m.added)
+                .sort((a, b) => a.order - b.order);
+            
+            preview.innerHTML = addedModules.map(module => `
+                <div style="background-color: var(--card-bg); padding: var(--md); border-radius: var(--radius-sm);">
+                    <div style="font-weight: 500; margin-bottom: var(--sm);">${module.icon} ${module.name}</div>
+                    <div style="color: var(--text-secondary);">
+                        ${getModuleContent(module.name)}
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function getModuleContent(moduleName) {
+            const contents = {
+                '海报区': '这里是商品海报展示区域，可以放置主图、促销信息等',
+                '产品展示': '多角度展示产品细节，包括材质、工艺、尺寸等',
+                '特点说明': '突出产品核心卖点，解决用户痛点',
+                '规格参数': '详细的产品规格参数表格',
+                '买家秀': '真实用户评价和晒图展示',
+                '售后保障': '7天无理由退换货、正品保证、运费险等'
+            };
+            return contents[moduleName] || '模块内容';
+        }
+        
+        // ==================== 运营建议页面 ====================
+        async function initAdvicePage() {
+            document.getElementById('analyzeProductBtn').addEventListener('click', async () => {
+                const link = document.getElementById('productLinkInput').value;
+                if (!link) {
+                    showNotification('请输入商品链接', 'error');
+                    return;
+                }
+                
+                // 显示加载状态
+                document.getElementById('analysisLoading').style.display = 'block';
+                document.getElementById('analysisResultCard').style.display = 'none';
+                
+                try {
+                    // 调用AI获取分析建议
+                    const aiResult = await DataService.getAIAnalysis('advice_generation', {
+                        productLink: link,
+                        query: `分析商品链接 ${link}，给出运营建议`
+                    });
+                    
+                    const content = aiResult.content || 'AI分析结果为空';
+                    const modelInfo = aiResult.model_used || 'unknown';
+                    const statusInfo = aiResult.status === 'fallback' ? ' (离线模板)' : 
+                                       aiResult.status === 'cached' ? ' (缓存)' : '';
+                    
+                    // 更新分析状态
+                    document.getElementById('analysisStatus').textContent = `AI分析完成于 ${new Date().toLocaleTimeString()} (${modelInfo}${statusInfo})`;
+                    
+                    // 填充AI分析内容
+                    document.getElementById('analysisContent').innerHTML = `
+                        <div style="max-height: 500px; overflow-y: auto; line-height: 1.8; padding: var(--md);">
+                            <div style="white-space: pre-wrap;">${content}</div>
+                        </div>
+                    `;
+                    
+                    // 添加AI生成主图按钮
+                    document.getElementById('analysisContent').insertAdjacentHTML('beforeend', `
+                        <div style="margin-top: var(--lg); text-align: center;">
+                            <button class="btn btn-primary" id="aiGenerateImageBtn">🤖 AI生成主图提示词</button>
+                            <button class="btn btn-secondary" style="margin-left: var(--md);" id="aiOptimizeProductBtn">🤖 AI商品优化建议</button>
+                        </div>
+                    `);
+                    
+                    document.getElementById('aiGenerateImageBtn').addEventListener('click', async () => {
+                        showNotification('正在生成主图提示词...', 'info');
+                        try {
+                            const promptResult = await DataService.generateImagePrompt({
+                                name: '待优化商品',
+                                category: '女装',
+                                price: '59'
+                            });
+                            
+                            const promptContent = promptResult.content || '主图设计描述生成失败';
+                            
+                            showModal('AI主图设计描述', `
+                                <div style="max-height: 500px; overflow-y: auto; line-height: 1.8;">
+                                    <div style="margin-bottom: var(--md); font-size: 12px; color: var(--text-secondary);">
+                                        模型: ${promptResult.model_used || 'unknown'} | 状态: ${promptResult.status || 'unknown'}
+                                    </div>
+                                    <div style="white-space: pre-wrap;">${promptContent}</div>
+                                </div>
+                            `, '关闭', '', null);
+                            
+                            showNotification('主图提示词已生成', 'success');
+                        } catch (err) {
+                            console.error('生成主图提示词失败:', err);
+                            showNotification('生成主图提示词失败', 'error');
+                        }
+                    });
+                    
+                    document.getElementById('aiOptimizeProductBtn').addEventListener('click', async () => {
+                        showNotification('正在生成商品优化建议...', 'info');
+                        try {
+                            const optimizationResult = await DataService.getOptimizationAdvice('temp', {
+                                name: '待优化商品',
+                                category: '女装'
+                            });
+                            
+                            const optContent = optimizationResult.content || '商品优化建议生成失败';
+                            
+                            showModal('AI商品优化建议', `
+                                <div style="max-height: 500px; overflow-y: auto; line-height: 1.8;">
+                                    <div style="margin-bottom: var(--md); font-size: 12px; color: var(--text-secondary);">
+                                        模型: ${optimizationResult.model_used || 'unknown'} | 状态: ${optimizationResult.status || 'unknown'}
+                                    </div>
+                                    <div style="white-space: pre-wrap;">${optContent}</div>
+                                </div>
+                            `, '关闭', '', null);
+                            
+                            showNotification('商品优化建议已生成', 'success');
+                        } catch (err) {
+                            console.error('生成优化建议失败:', err);
+                            showNotification('生成优化建议失败', 'error');
+                        }
+                    });
+                    
+                    showNotification('AI分析完成', 'success');
+                } catch (err) {
+                    console.error('分析失败:', err);
+                    showNotification('分析失败，请稍后重试', 'error');
+                } finally {
+                    document.getElementById('analysisLoading').style.display = 'none';
+                    document.getElementById('analysisResultCard').style.display = 'block';
+                }
+            });
+            
+            // 应用建议按钮
+            document.getElementById('applyAllAdviceBtn').addEventListener('click', () => {
+                showModal('应用运营建议', '确定要应用所有建议吗？这将更新价格、主图和标题。', '确认应用', '取消', () => {
+                    showNotification('所有建议已应用，请前往相应页面查看', 'success');
+                });
+            });
+            
+            // 导出报告
+            document.getElementById('exportReportBtn').addEventListener('click', () => {
+                showModal('导出分析报告', `
+                    <div class="form-group">
+                        <label class="form-label">报告格式</label>
+                        <select class="form-control">
+                            <option value="pdf">PDF文档</option>
+                            <option value="word">Word文档</option>
+                            <option value="ppt">PPT演示文稿</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">包含内容</label>
+                        <div style="display: grid; grid-template-columns: 1fr; gap: var(--sm);">
+                            <label style="display: flex; align-items: center; gap: var(--xs);">
+                                <input type="checkbox" checked> 价格策略分析
+                            </label>
+                            <label style="display: flex; align-items: center; gap: var(--xs);">
+                                <input type="checkbox" checked> 主图优化建议
+                            </label>
+                            <label style="display: flex; align-items: center; gap: var(--xs);">
+                                <input type="checkbox" checked> 标题关键词优化
+                            </label>
+                            <label style="display: flex; align-items: center; gap: var(--xs);">
+                                <input type="checkbox"> 竞品对比数据
+                            </label>
+                            <label style="display: flex; align-items: center; gap: var(--xs);">
+                                <input type="checkbox"> 市场趋势分析
+                            </label>
+                        </div>
+                    </div>
+                `, '导出', '取消', () => {
+                    showNotification('分析报告生成中，请稍候...', 'info');
+                    setTimeout(() => {
+                        showNotification('报告已生成，开始下载', 'success');
+                    }, 2000);
+                });
+            });
+            
+            // 生成优化方案
+            document.getElementById('generatePlanBtn').addEventListener('click', () => {
+                showModal('生成优化方案', `
+                    <div class="form-group">
+                        <label class="form-label">方案类型</label>
+                        <select class="form-control">
+                            <option value="quick">快速优化方案</option>
+                            <option value="comprehensive">全面优化方案</option>
+                            <option value="custom">自定义方案</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">时间范围</label>
+                        <select class="form-control">
+                            <option value="7">7天优化计划</option>
+                            <option value="30">30天优化计划</option>
+                            <option value="90">90天优化计划</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">预算范围</label>
+                        <select class="form-control">
+                            <option value="low">低成本（< ¥1000）</option>
+                            <option value="medium">中等成本（¥1000-¥5000）</option>
+                            <option value="high">高成本（> ¥5000）</option>
+                        </select>
+                    </div>
+                `, '生成方案', '取消', () => {
+                    showNotification('优化方案生成中，请稍候...', 'info');
+                    setTimeout(() => {
+                        showNotification('优化方案已生成，请查看', 'success');
+                    }, 2000);
+                });
+            });
+        }
+        
+        // ==================== 我的素材页面 ====================
+        function initLibraryPage() {
+            updateMaterialLibrary();
+            
+            document.getElementById('uploadMaterialBtn').addEventListener('click', () => {
+                showModal('上传素材', `
+                    <div class="form-group">
+                        <label class="form-label">选择文件</label>
+                        <input type="file" class="form-control" multiple accept=".jpg,.jpeg,.png,.gif,.psd,.ai,.pdf">
+                        <div style="font-size: 12px; color: var(--text-secondary); margin-top: var(--xs);">支持图片、PSD、AI、PDF等格式，最大100MB</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">素材分类</label>
+                        <select class="form-control">
+                            <option value="mainImage">主图</option>
+                            <option value="detailPage">详情页</option>
+                            <option value="marketing">营销素材</option>
+                            <option value="template">模板</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">素材标签</label>
+                        <input type="text" class="form-control" placeholder="输入标签，用逗号分隔">
+                    </div>
+                `, '上传', '取消', () => {
+                    showNotification('素材上传中，请稍候...', 'info');
+                    setTimeout(() => {
+                        AppData.materials.push({
+                            id: AppData.materials.length + 1,
+                            name: `素材_${new Date().toLocaleDateString()}`,
+                            type: 'image',
+                            size: '2.5MB',
+                            createdAt: new Date().toLocaleString()
+                        });
+                        updateMaterialLibrary();
+                        showNotification('素材上传成功', 'success');
+                    }, 1500);
+                });
+            });
+            
+            document.getElementById('createNewMaterialBtn').addEventListener('click', () => {
+                showNotification('跳转到智能生成页面', 'info');
+                switchPage('generator');
+            });
+        }
+        
+        function updateMaterialLibrary() {
+            const library = document.getElementById('materialLibrary');
+            
+            if (AppData.materials.length === 0) {
+                library.innerHTML = `
+                    <div style="text-align: center; padding: var(--2xl);">
+                        <div style="font-size: 48px; margin-bottom: var(--md);">📁</div>
+                        <div style="font-size: 20px; font-weight: 500; margin-bottom: var(--sm);">素材库空空如也</div>
+                        <div style="color: var(--text-secondary); margin-bottom: var(--lg);">上传你的第一份素材或生成新的主图/详情页</div>
+                        <button class="btn btn-primary" id="uploadFirstBtn">上传素材</button>
+                        <button class="btn btn-secondary" style="margin-left: var(--md);" id="createFirstBtn">生成新主图</button>
+                    </div>
+                `;
+                
+                document.getElementById('uploadFirstBtn').addEventListener('click', () => {
+                    document.getElementById('uploadMaterialBtn').click();
+                });
+                
+                document.getElementById('createFirstBtn').addEventListener('click', () => {
+                    switchPage('generator');
+                });
+            } else {
+                library.innerHTML = `
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--lg);">
+                        ${AppData.materials.map(material => `
+                            <div style="background-color: var(--hover-bg); border-radius: var(--radius-sm); padding: var(--md);">
+                                <div style="font-size: 32px; text-align: center; margin-bottom: var(--sm);">📷</div>
+                                <div style="font-weight: 500; margin-bottom: var(--xs);">${material.name}</div>
+                                <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: var(--xs);">${material.type} · ${material.size}</div>
+                                <div style="font-size: 11px; color: var(--text-secondary);">${material.createdAt}</div>
+                                <div style="display: flex; gap: var(--sm); margin-top: var(--md);">
+                                    <button class="btn btn-ghost btn-sm" style="flex: 1;">预览</button>
+                                    <button class="btn btn-ghost btn-sm" style="flex: 1;">下载</button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+        }
+        
+        // ==================== 设置中心页面 ====================
+        function initSettingsPage() {
+            // 开关样式
+            const style = document.createElement('style');
+            style.textContent = `
+                .switch {
+                    position: relative;
+                    display: inline-block;
+                    width: 44px;
+                    height: 24px;
+                }
+                .switch input {
+                    opacity: 0;
+                    width: 0;
+                    height: 0;
+                }
+                .slider {
+                    position: absolute;
+                    cursor: pointer;
+                    top: 0;
+                    left: 0;
+                    right: 0;
+                    bottom: 0;
+                    background-color: var(--border);
+                    transition: .4s;
+                    border-radius: 24px;
+                }
+                .slider:before {
+                    position: absolute;
+                    content: "";
+                    height: 18px;
+                    width: 18px;
+                    left: 3px;
+                    bottom: 3px;
+                    background-color: white;
+                    transition: .4s;
+                    border-radius: 50%;
+                }
+                input:checked + .slider {
+                    background-color: var(--primary);
+                }
+                input:checked + .slider:before {
+                    transform: translateX(20px);
+                }
+            `;
+            document.head.appendChild(style);
+            
+            // 导出记录
+            updateExportHistory();
+            
+            // 设置按钮事件
+            document.getElementById('editAccountBtn').addEventListener('click', () => {
+                showModal('编辑账号设置', `
+                    <div class="form-group">
+                        <label class="form-label">用户名</label>
+                        <input type="text" class="form-control" value="张运营">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">邮箱</label>
+                        <input type="email" class="form-control" value="zhang@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">手机号</label>
+                        <input type="tel" class="form-control" value="13800138000">
+                    </div>
+                `, '保存', '取消', () => {
+                    showNotification('账号设置已更新', 'success');
+                });
+            });
+            
+            document.getElementById('editPermissionsBtn').addEventListener('click', () => {
+                showModal('权限管理', `
+                    <div style="max-height: 300px; overflow-y: auto;">
+                        <div style="margin-bottom: var(--lg);">
+                            <div style="font-weight: 500; margin-bottom: var(--sm);">当前权限</div>
+                            <div style="color: var(--text-secondary); font-size: 14px;">
+                                • 查看竞品数据<br>
+                                • 编辑主图/详情页<br>
+                                • 导出分析报告<br>
+                                • 管理素材库
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">权限级别</label>
+                            <select class="form-control">
+                                <option value="viewer">查看者</option>
+                                <option value="editor" selected>编辑者</option>
+                                <option value="admin">管理员</option>
+                            </select>
+                        </div>
+                    </div>
+                `, '更新权限', '取消', () => {
+                    showNotification('权限设置已更新', 'success');
+                });
+            });
+            
+            document.getElementById('manageTeamBtn').addEventListener('click', () => {
+                showModal('团队成员', `
+                    <div style="max-height: 300px; overflow-y: auto;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--lg);">
+                            <div style="font-weight: 500;">团队成员 (3人)</div>
+                            <button class="btn btn-ghost btn-sm">+ 邀请成员</button>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: var(--md);">
+                            <div style="display: flex; align-items: center; gap: var(--md);">
+                                <div style="width: 32px; height: 32px; border-radius: 50%; background-color: var(--primary); display: flex; align-items: center; justify-content: center; color: white;">张</div>
+                                <div style="flex: 1;">
+                                    <div style="font-weight: 500;">张运营</div>
+                                    <div style="font-size: 12px; color: var(--text-secondary);">高级运营专员</div>
+                                </div>
+                                <div style="color: var(--text-secondary); font-size: 12px;">管理员</div>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: var(--md);">
+                                <div style="width: 32px; height: 32px; border-radius: 50%; background-color: var(--success); display: flex; align-items: center; justify-content: center; color: white;">李</div>
+                                <div style="flex: 1;">
+                                    <div style="font-weight: 500;">李设计</div>
+                                    <div style="font-size: 12px; color: var(--text-secondary);">UI设计师</div>
+                                </div>
+                                <div style="color: var(--text-secondary); font-size: 12px;">编辑者</div>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: var(--md);">
+                                <div style="width: 32px; height: 32px; border-radius: 50%; background-color: var(--warning); display: flex; align-items: center; justify-content: center; color: white;">王</div>
+                                <div style="flex: 1;">
+                                    <div style="font-weight: 500;">王分析</div>
+                                    <div style="font-size: 12px; color: var(--text-secondary);">数据分析师</div>
+                                </div>
+                                <div style="color: var(--text-secondary); font-size: 12px;">查看者</div>
+                            </div>
+                        </div>
+                    </div>
+                `, '关闭', '', null);
+            });
+            
+            // 开关事件
+            document.getElementById('priceAlertToggle').addEventListener('change', function() {
+                showNotification(`价格变动提醒已${this.checked ? '开启' : '关闭'}`, 'info');
+            });
+            
+            document.getElementById('newProductToggle').addEventListener('change', function() {
+                showNotification(`竞品上新通知已${this.checked ? '开启' : '关闭'}`, 'info');
+            });
+            
+            document.getElementById('systemMsgToggle').addEventListener('change', function() {
+                showNotification(`系统消息已${this.checked ? '开启' : '关闭'}`, 'info');
+            });
+        }
+        
+        async function updateExportHistory() {
+            const history = document.getElementById('exportHistory');
+            
+            try {
+                const exports = await DataService.getExportHistory();
+                history.innerHTML = exports.map(item => `
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: var(--sm) 0; border-bottom: 1px solid var(--border);">
+                        <div>
+                            <div style="font-weight: 500; font-size: 14px;">${item.name}</div>
+                            <div style="font-size: 12px; color: var(--text-secondary);">${item.type} · ${item.size}</div>
+                        </div>
+                        <div style="font-size: 12px; color: var(--text-secondary);">${item.time}</div>
+                    </div>
+                `).join('');
+            } catch (err) {
+                console.warn('获取导出历史失败，使用模拟数据:', err);
+                // 降级到MOCK数据
+                const exports = MOCK_DATA.exportHistory;
+                history.innerHTML = exports.map(item => `
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: var(--sm) 0; border-bottom: 1px solid var(--border);">
+                        <div>
+                            <div style="font-weight: 500; font-size: 14px;">${item.name}</div>
+                            <div style="font-size: 12px; color: var(--text-secondary);">${item.type} · ${item.size}</div>
+                        </div>
+                        <div style="font-size: 12px; color: var(--text-secondary);">${item.time}</div>
+                    </div>
+                `).join('');
+            }
+        }
+        
+        // ==================== 页面切换 ====================
+        function switchPage(pageId) {
+            // 更新导航
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+                if (item.getAttribute('data-page') === pageId) {
+                    item.classList.add('active');
+                }
+            });
+            
+            // 更新页面内容
+            document.querySelectorAll('.page-content').forEach(page => {
+                page.classList.remove('active');
+                if (page.id === `${pageId}-page`) {
+                    page.classList.add('active');
+                }
+            });
+            
+            // 初始化对应页面
+            const initFunctions = {
+                dashboard: initDashboard,
+                competitor: initCompetitorPage,
+                generator: initGeneratorPage,
+                advice: initAdvicePage,
+                library: initLibraryPage,
+                settings: initSettingsPage
+            };
+            
+            if (initFunctions[pageId]) {
+                initFunctions[pageId]();
+            }
+            
+            // 更新页面标题
+            const pageTitles = {
+                dashboard: 'Dashboard',
+                competitor: '竞品分析',
+                generator: '智能生成',
+                advice: '运营建议',
+                library: '我的素材',
+                settings: '设置中心'
+            };
+            
+            const titleElement = document.querySelector('.header-title');
+            if (titleElement) {
+                titleElement.textContent = pageTitles[pageId] || '智运营';
+            }
+            
+            // 移动端关闭侧边栏
+            if (window.innerWidth <= 768) {
+                document.getElementById('sidebar').classList.remove('active');
+            }
+        }
+        
+        // ==================== 初始化应用 ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化Dashboard
+            initDashboard();
+            
+            // 导航点击事件
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const pageId = this.getAttribute('data-page');
+                    switchPage(pageId);
+                });
+            });
+            
+            // 通知按钮
+            document.getElementById('notificationBtn').addEventListener('click', () => {
+                showModal('通知中心', `
+                    <div style="max-height: 400px; overflow-y: auto;">
+                        <div style="margin-bottom: var(--lg);">
+                            <div style="font-weight: 500; margin-bottom: var(--sm);">未读通知 (3)</div>
+                            <div style="display: flex; flex-direction: column; gap: var(--md);">
+                                <div style="padding: var(--md); background-color: var(--hover-bg); border-radius: var(--radius-sm);">
+                                    <div style="font-weight: 500; margin-bottom: var(--xs);">竞品降价提醒</div>
+                                    <div style="font-size: 14px; color: var(--text-secondary);">竞品A的价格下降了¥10，建议调整定价策略</div>
+                                    <div style="font-size: 12px; color: var(--text-secondary); margin-top: var(--xs);">2小时前</div>
+                                </div>
+                                <div style="padding: var(--md); background-color: var(--hover-bg); border-radius: var(--radius-sm);">
+                                    <div style="font-weight: 500; margin-bottom: var(--xs);">主图生成完成</div>
+                                    <div style="font-size: 14px; color: var(--text-secondary);">您的主图已生成完成，可以下载使用了</div>
+                                    <div style="font-size: 12px; color: var(--text-secondary); margin-top: var(--xs);">4小时前</div>
+                                </div>
+                                <div style="padding: var(--md); background-color: var(--hover-bg); border-radius: var(--radius-sm);">
+                                    <div style="font-weight: 500; margin-bottom: var(--xs);">数据更新完成</div>
+                                    <div style="font-size: 14px; color: var(--text-secondary);">12个竞品的数据已更新完成</div>
+                                    <div style="font-size: 12px; color: var(--text-secondary); margin-top: var(--xs);">6小时前</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <div style="font-weight: 500; margin-bottom: var(--sm);">已读通知</div>
+                            <div style="color: var(--text-secondary); font-size: 14px; text-align: center; padding: var(--lg);">
+                                暂无更多通知
+                            </div>
+                        </div>
+                    </div>
+                `, '全部已读', '关闭', () => {
+                    document.getElementById('notificationBadge').textContent = '0';
+                    showNotification('所有通知已标记为已读', 'success');
+                });
+            });
+            
+            // 用户菜单
+            document.getElementById('userMenuBtn').addEventListener('click', () => {
+                showModal('用户设置', `
+                    <div style="text-align: center; margin-bottom: var(--lg);">
+                        <div style="width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), #8B5CF6); display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 600; margin: 0 auto var(--md);">张</div>
+                        <div style="font-size: 20px; font-weight: 600; margin-bottom: var(--xs);">张运营</div>
+                        <div style="color: var(--text-secondary);">高级运营专员</div>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: var(--sm);">
+                        <button class="btn btn-ghost" style="justify-content: flex-start;">👤 个人资料</button>
+                        <button class="btn btn-ghost" style="justify-content: flex-start;">🔒 账户安全</button>
+                        <button class="btn btn-ghost" style="justify-content: flex-start;">💳 订阅管理</button>
+                        <button class="btn btn-ghost" style="justify-content: flex-start;">❓ 帮助中心</button>
+                        <button class="btn btn-ghost" style="justify-content: flex-start; color: var(--danger);">🚪 退出登录</button>
+                    </div>
+                `, '关闭', '', null);
+            });
+            
+            // 移动端菜单按钮
+            document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+                document.getElementById('sidebar').classList.toggle('active');
+            });
+            
+            // 搜索功能
+            document.getElementById('dashboardSearch').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    showNotification(`搜索: ${this.value}`, 'info');
+                }
+            });
+            
+            // 响应式调整
+            window.addEventListener('resize', () => {
+                if (window.innerWidth > 768) {
+                    document.getElementById('sidebar').style.display = 'flex';
+                } else {
+                    document.getElementById('sidebar').style.display = 'none';
+                }
+            });
+            
+            // 显示欢迎通知
+            setTimeout(() => {
+                showNotification('欢迎使用智运营 SmartEC！', 'success');
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

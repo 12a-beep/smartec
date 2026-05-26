@@ -1,0 +1,7 @@
+==================================================
+  智运营 SmartEC - 数据库服务启动中...
+  数据库路径: D:\文件\电商网页\smartec_data.db
+  API 服务: http://localhost:5000
+==================================================
+ * Serving Flask app 'smartec_db'
+ * Debug mode: off

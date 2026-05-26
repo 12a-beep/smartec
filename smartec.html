@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智运营 SmartEC - 电商运营工具</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            /* 设计文档中的色彩系统 */
+            --primary: #6366F1;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --dark-bg: #0F172A;
+            --card-bg: #1E293B;
+            --hover-bg: #334155;
+            --border: #475569;
+            --text-primary: #F8FAFC;
+            --text-secondary: #94A3B8;
+            
+            /* 字体系统 */
+            --font-inter: 'Inter', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            
+            /* 间距系统 */
+            --xs: 4px;
+            --sm: 8px;
+            --md: 16px;
+            --lg: 24px;
+            --xl: 32px;
+            --2xl: 48px;
+            
+            /* 圆角系统 */
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            
+            /* 阴影系统 */
+            --shadow-card: 0 4px 6px -1px rgba(0,0,0,0.3), 0 2px 4px -2px rgba(0,0,0,0.3);
+            --shadow-hover: 0 10px 15px -3px rgba(0,0,0,0.4), 0 4px 6px -4px rgba(0,0,0,0.4);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: var(--font-inter);
+            background-color: var(--dark-bg);
+            color: var(--text-primary);
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+        
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* 侧边栏样式 */
+        .sidebar {
+            width: 240px;
+            background-color: var(--card-bg);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+        }
+        
+        .logo-section {
+            padding: var(--xl);
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: var(--sm);
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--primary), #8B5CF6);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+        }
+        
+        .nav-section {
+            padding: var(--lg) 0;
+            flex: 1;
+        }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: var(--md);
+            padding: var(--md) var(--xl);
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        
+        .nav-item:hover {
+            background-color: var(--hover-bg);
+            color: var(--text-primary);
+        }
+        
+        .nav-item.active {
+            background-color: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+            border-right: 3px solid var(--primary);
+        }
+        
+        .nav-icon {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .user-section {
+            padding: var(--lg) var(--xl);
+            border-top: 1px solid var(--border);
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: var(--md);
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), #8B5CF6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+        
+        .user-details {
+            flex: 1;
+        }
+        
+        .user-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .user-role {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        
+        /* 主内容区样式 */
+        .main-content {
+            flex: 1;
+            margin-left: 240px;
+            padding: var(--2xl);
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--2xl);
+        }
+        
+        .header-title {
+            font-size: 28px;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+        
+        .header-subtitle {
+            color: var(--text-secondary);
+            margin-top: var(--xs);
+            font-size: 14px;
+        }
+        
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: var(--md);
+        }
+        
+        .search-box {
+            position: relative;
+        }
+        
+        .search-input {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: var(--sm) var(--md) var(--sm) 40px;
+            color: var(--text-primary);
+            font-family: var(--font-inter);
+            font-size: 14px;
+            width: 300px;
+            transition: all 0.2s ease;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: var(--md);
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+        
+        .notification-btn, .user-menu-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-sm);
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .notification-btn:hover, .user-menu-btn:hover {
+            background-color: var(--hover-bg);
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background-color: var(--danger);
+            color: white;
+            font-size: 10px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* 卡片样式 */
+        .card {
+            background-color: var(--card-bg);
+            border-radius: var(--radius-md);
+            padding: var(--lg);
+            box-shadow: var(--shadow-card);
+            transition: all 0.2s ease;
+        }
+        
+        .card:hover {
+            box-shadow: var(--shadow-hover);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--lg);
+        }
+        
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+        
+        .card-subtitle {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-top: var(--xs);
+        }
+        
+        .card-actions {
+            display: flex;
+            gap: var(--sm);
+        }
+        
+        /* 按钮样式 */
+        .btn {
+            padding: var(--sm) var(--md);
+            border-radius: var(--radius-sm);
+            font-family: var(--font-inter);
+            font-size: 14px;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: var(--sm);
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #4F46E5;
+        }
+        
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+        
+        .btn-secondary:hover {
+            background-color: rgba(99, 102, 241, 0.1);
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #DC2626;
+        }
+        
+        .btn-ghost {
+            background-color: transparent;
+            color: var(--text-secondary);
+        }
+        
+        .btn-ghost:hover {
+            background-color: var(--hover-bg);
+            color: var(--text-primary);
+        }
+        
+        /* 网格系统 */
+        .grid {
+            display: grid;
+            gap: var(--lg);
+        }
+        
+        .grid-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .grid-3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+        
+        .grid-4 {
+            grid-template-columns: repeat(4, 1fr);
+        }
+        
+        /* 数据卡片样式 */
+        .metric-card {
+            text-align: center;
+            padding: var(--lg);
+        }
+        
+        .metric-value {
+            font-family: var(--font-mono);
+            font-size: 32px;
+            font-weight: 600;
+            line-height: 1;
+            margin-bottom: var(--sm);
+        }
+        
+        .metric-label {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+        
+        .metric-change {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--xs);
+            font-size: 14px;
+            margin-top: var(--sm);
+            padding: var(--xs) var(--sm);
+            border-radius: 20px;
+        }
+        
+        .metric-change.positive {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+        
+        .metric-change.negative {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+        
+        /* 表格样式 */
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .data-table th {
+            text-align: left;
+            padding: var(--md);
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .data-table td {
+            padding: var(--md);
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .data-table tbody tr:hover {
+            background-color: var(--hover-bg);
+        }
+        
+        .product-preview {
+            display: flex;
+            align-items: center;
+            gap: var(--md);
+        }
+        
+        .product-image {
+            width: 60px;
+            height: 60px;
+            border-radius: var(--radius-sm);
+            background-color: var(--hover-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+        }
+        
+        .product-info {
+            flex: 1;
+        }
+        
+        .product-name {
+            font-weight: 500;
+            margin-bottom: var(--xs);
+        }
+        
+        .product-category {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        
+        .table-actions {
+            display: flex;
+            gap: var(--sm);
+        }
+        
+        .action-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-sm);
+            background-color: var(--hover-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .action-btn:hover {
+            background-color: var(--border);
+        }
+        
+        /* 图表容器 */
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+        
+        /* 标签样式 */
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            padding: var(--xs) var(--sm);
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .tag-success {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+        
+        .tag-warning {
+            background-color: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+        
+        .tag-danger {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+        
+        /* 待办事项样式 */
+        .todo-item {
+            display: flex;
+            align-items: center;
+            gap: var(--md);
+            padding: var(--md);
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .todo-item:last-child {
+            border-bottom: none;
+        }
+        
+        .todo-checkbox {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            border: 2px solid var(--border);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .todo-checkbox.checked {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+        
+        .todo-content {
+            flex: 1;
+        }
+        
+        .todo-priority {
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+        
+        /* 分页样式 */
+        .pagination {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: var(--lg);
+        }
+        
+        .pagination-info {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+        
+        .pagination-controls {
+            display: flex;
+            align-items: center;
+            gap: var(--sm);
+        }
+        
+        .page-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-sm);
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .page-btn:hover {
+            background-color: var(--hover-bg);
+        }
+        
+        .page-btn.active {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 200px;
+            }
+            
+            .main-content {
+                margin-left: 200px;
+            }
+            
+            .grid-4 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none; /* 移动端隐藏侧边栏，显示底部导航 */
+            }
+            
+            .main-content {
+                margin-left: 0;
+                padding: var(--lg);
+            }
+            
+            .grid-2, .grid-3, .grid-4 {
+                grid-template-columns: 1fr;
+            }
+            
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: var(--md);
+            }
+            
+            .header-actions {
+                width: 100%;
+            }
+            
+            .search-input {
+                width: 100%;
+            }
+        }
+        
+        /* 页面内容区域 */
+        .page-content {
+            display: none;
+        }
+        
+        .page-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- 侧边栏 -->
+        <div class="sidebar">
+            <div class="logo-section">
+                <div class="logo">
+                    <div class="logo-icon">智</div>
+                    <span>智运营</span>
+                </div>
+                <div style="font-size: 12px; color: var(--text-secondary); margin-top: var(--xs);">SmartEC</div>
+            </div>
+            
+            <div class="nav-section">
+                <div class="nav-item active" data-page="dashboard">
+                    <div class="nav-icon">📊</div>
+                    <span>Dashboard</span>
+                </div>
+                <div class="nav-item" data-page="competitor">
+                    <div class="nav-icon">🔍</div>
+                    <span>竞品分析</span>
+                </div>
+                <div class="nav-item" data-page="generator">
+                    <div class="nav-icon">🎨</div>
+                    <span>智能生成</span>
+                </div>
+                <div class="nav-item" data-page="advice">
+                    <div class="nav-icon">💡</div>
+                    <span>运营建议</span>
+                </div>
+                <div class="nav-item" data-page="library">
+                    <div class="nav-icon">📁</div>
+                    <span>我的素材</span>
+                </div>
+                <div class="nav-item" data-page="settings">
+                    <div class="nav-icon">⚙️</div>
+                    <span>设置中心</span>
+                </div>
+            </div>
+            
+            <div class="user-section">
+                <div class="user-info">
+                    <div class="user-avatar">张</div>
+                    <div class="user-details">
+                        <div class="user-name">张运营</div>
+                        <div class="user-role">高级运营专员</div>
+                    </div>
+                    <div class="user-menu-btn">▼</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 主内容区 -->
+        <div class="main-content">
+            <!-- Dashboard 页面 -->
+            <div class="page-content active" id="dashboard-page">
+                <div class="header">
+                    <div>
+                        <h1 class="header-title">Dashboard</h1>
+                        <div class="header-subtitle">今日数据概览与运营动态</div>
+                    </div>
+                    <div class="header-actions">
+                        <div class="search-box">
+                            <div class="search-icon">🔍</div>
+                            <input type="text" class="search-input" placeholder="搜索商品、竞品或功能...">
+                        </div>
+                        <div class="notification-btn" style="position: relative;">
+                            🔔
+                            <div class="notification-badge">3</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 今日数据概览 -->
+                <div class="grid grid-4" style="margin-bottom: var(--lg);">
+                    <div class="card metric-card">
+                        <div class="metric-value">12</div>
+                        <div class="metric-label">监控竞品</div>
+                        <div class="metric-change positive">↑ 2个</div>
+                    </div>
+                    <div class="card metric-card">
+                        <div class="metric-value">+8.5%</div>
+                        <div class="metric-label">销量变化</div>
+                        <div class="metric-change positive">↑ 1.2%</div>
+                    </div>
+                    <div class="card metric-card">
+                        <div class="metric-value">35-89</div>
+                        <div class="metric-label">价格区间</div>
+                        <div class="metric-change negative">↓ 5元</div>
+                    </div>
+                    <div class="card metric-card">
+                        <div class="metric-value">4.2%</div>
+                        <div class="metric-label">转化预测</div>
+                        <div class="metric-change positive">↑ 0.3%</div>
+                    </div>
+                </div>
+                
+                <div class="grid grid-2" style="gap: var(--lg); margin-bottom: var(--lg);">
+                    <!-- 竞品动态速览 -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-title">竞品动态速览</div>
+                                <div class="card-subtitle">最近24小时竞品变化</div>
+                            </div>
+                            <button class="btn btn-ghost">查看更多</button>
+                        </div>
+                        <div style="max-height: 300px; overflow-y: auto;">
+                            <div class="todo-item">
+                                <div class="todo-content">
+                                    <div style="font-weight: 500; margin-bottom: var(--xs);">竞品A 降价 ¥10</div>
+                                    <div style="font-size: 12px; color: var(--text-secondary);">女装类目 · 2小时前</div>
+                                </div>
+                                <div class="tag tag-danger">降价</div>
+                            </div>
+                            <div class="todo-item">
+                                <div class="todo-content">
+                                    <div style="font-weight: 500; margin-bottom: var(--xs);">竞品B 上新主图</div>
+                                    <div style="font-size: 12px; color: var(--text-secondary);">美妆类目 · 4小时前</div>
+                                </div>
+                                <div class="tag tag-warning">主图更新</div>
+                            </div>
+                            <div class="todo-item">
+                                <div class="todo-content">
+                                    <div style="font-weight: 500; margin-bottom: var(--xs);">竞品C 销量上升</div>
+                                    <div style="font-size: 12px; color: var(--text-secondary);">数码类目 · 6小时前</div>
+                                </div>
+                                <div class="tag tag-success">销量增长</div>
+                            </div>
+                            <div class="todo-item">
+                                <div class="todo-content">
+                                    <div style="font-weight: 500; margin-bottom: var(--xs);">竞品D 新增SKU</div>
+                                    <div style="font-size: 12px; color: var(--text-secondary);">家居类目 · 8小时前</div>
+                                </div>
+                                <div class="tag tag-warning">SKU变更</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 待办事项 -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-title">待办事项</div>
+                                <div class="card-subtitle">今日需要处理的任务</div>
+                            </div>
+                            <button class="btn btn-ghost">+ 添加</button>
+                        </div>
+                        <div style="max-height: 300px; overflow-y: auto;">
+                            <div class="todo-item">
+                                <div class="todo-checkbox"></div>
+                                <div class="todo-content">
+                                    <div style="font-weight: 500; margin-bottom: var(--xs);">商品A主图待更新</div>
+                                    <div style="font-size: 12px; color: var(--text-secondary);">根据竞品分析结果优化</div>
+                                </div>
+                            </div>
+                            <div class="todo-item">
+                                <div class="todo-checkbox"></div>
+                                <div class="todo-content">
+                                    <div style="font-weight: 500; margin-bottom: var(--xs);">3个竞品需监控</div>
+                                    <div style="font-size: 12px; color: var(--text-secondary);">新发现的高销量竞品</div>
+                                </div>
+                            </div>
+                            <div class="todo-item">
+                                <div class="todo-checkbox"></div>
+                                <div class="todo-content">
+                                    <div style="font-weight: 500; margin-bottom: var(--xs);">详情页模板待确认</div>
+                                    <div style="font-size: 12px; color: var(--text-secondary);">新品上市需要</div>
+                                </div>
+                            </div>
+                            <div class="todo-item">
+                                <div class="todo-checkbox"></div>
+                                <div class="todo-content">
+                                    <div style="font-weight: 500; margin-bottom: var(--xs);">价格策略分析报告</div>
+                                    <div style="font-size: 12px; color: var(--text-secondary);">季度汇报需要</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 行业趋势分析 -->
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">行业趋势分析</div>
+                            <div class="card-subtitle">女装类目近30天数据趋势</div>
+                        </div>
+                        <div class="card-actions">
+                            <button class="btn btn-ghost">价格走势</button>
+                            <button class="btn btn-ghost">销量分布</button>
+                            <button class="btn btn-primary">导出数据</button>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 竞品分析页面 -->
+            <div class="page-content" id="competitor-page">
+                <div class="header">
+                    <div>
+                        <h1 class="header-title">竞品分析</h1>
+                        <div class="header-subtitle">商品监控、数据采集与对比分析</div>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-primary">🔗 添加竞品链接</button>
+                        <button class="btn btn-secondary">📁 批量导入</button>
+                        <button class="btn btn-ghost">📤 导出数据</button>
+                    </div>
+                </div>
+                
+                <!-- 筛选条件 -->
+                <div class="card" style="margin-bottom: var(--lg);">
+                    <div style="display: flex; gap: var(--md); align-items: center;">
+                        <div style="font-weight: 500; color: var(--text-secondary);">筛选:</div>
+                        <select class="search-input" style="width: auto; padding: var(--sm) var(--md);">
+                            <option>类目 ▼</option>
+                            <option>女装</option>
+                            <option>美妆</option>
+                            <option>数码</option>
+                            <option>家居</option>
+                        </select>
+                        <select class="search-input" style="width: auto; padding: var(--sm) var(--md);">
+                            <option>价格区间 ▼</option>
+                            <option>0-50元</option>
+                            <option>50-100元</option>
+                            <option>100-200元</option>
+                        </select>
+                        <select class="search-input" style="width: auto; padding: var(--sm) var(--md);">
+                            <option>销量 ▼</option>
+                            <option>高到低</option>
+                            <option>低到高</option>
+                        </select>
+                        <select class="search-input" style="width: auto; padding: var(--sm) var(--md);">
+                            <option>更新时间 ▼</option>
+                            <option>今天</option>
+                            <option>近3天</option>
+                            <option>近7天</option>
+                        </select>
+                        <div class="search-box" style="flex: 1;">
+                            <div class="search-icon">🔍</div>
+                            <input type="text" class="search-input" placeholder="搜索商品名称或ID...">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 竞品表格 -->
+                <div class="card">
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 40px;"><input type="checkbox"></th>
+                                    <th>商品信息</th>
+                                    <th>售价</th>
+                                    <th>销量</th>
+                                    <th>变化趋势</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><input type="checkbox"></td>
+                                    <td>
+                                        <div class="product-preview">
+                                            <div class="product-image">👗</div>
+                                            <div class="product-info">
+                                                <div class="product-name">2024新款高腰显瘦牛仔短裤</div>
+                                                <div class="product-category">女装 · 牛仔裤</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td style="font-family: var(--font-mono);">¥59</td>
+                                    <td style="font-family: var(--font-mono);">2.3k</td>
+                                    <td><span class="metric-change positive">↑ 15%</span></td>
+                                    <td>
+                                        <div class="table-actions">
+                                            <div class="action-btn" title="查看详情">👁</div>
+                                            <div class="action-btn" title="编辑">✏</div>
+                                            <div class="action-btn" title="删除">🗑</div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><input type="checkbox"></td>
+                                    <td>
+                                        <div class="product-preview">
+                                            <div class="product-image">💄</div>
+                                            <div class="product-info">
+                                                <div class="product-name">哑光雾面口红持久不脱色</div>
+                                                <div class="product-category">美妆 · 口红</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td style="font-family: var(--font-mono);">¥89</td>
+                                    <td style="font-family: var(--font-mono);">5.1k</td>
+                                    <td><span class="metric-change negative">↓ 3%</span></td>
+                                    <td>
+                                        <div class="table-actions">
+                                            <div class="action-btn" title="查看详情">👁</div>
+                                            <div class="action-btn" title="编辑">✏</div>
+                                            <div class="action-btn" title="删除">🗑</div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><input type="checkbox"></td>
+                                    <td>
+                                        <div class="product-preview">
+                                            <div class="product-image">📱</div>
+                                            <div class="product-info">
+                                                <div class="product-name">无线蓝牙耳机降噪运动</div>
+                                                <div class="product-category">数码 · 耳机</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td style="font-family: var(--font-mono);">¥45</td>
+                                    <td style="font-family: var(--font-mono);">8.2k</td>
+                                    <td><span class="metric-change positive">↑ 22%</span></td>
+                                    <td>
+                                        <div class="table-actions">
+                                            <div class="action-btn" title="查看详情">👁</div>
+                                            <div class="action-btn" title="编辑">✏</div>
+                                            <div class="action-btn" title="删除">🗑</div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="pagination">
+                        <div class="pagination-info">共 256 条</div>
+                        <div class="pagination-controls">
+                            <div class="page-btn">‹</div>
+                            <div class="page-btn active">1</div>
+                            <div class="page-btn">2</div>
+                            <div class="page-btn">3</div>
+                            <div class="page-btn">...</div>
+                            <div class="page-btn">10</div>
+                            <div class="page-btn">›</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 智能生成页面 -->
+            <div class="page-content" id="generator-page">
+                <div class="header">
+                    <div>
+                        <h1 class="header-title">智能生成</h1>
+                        <div class="header-subtitle">主图生成器、详情页生成器与营销素材</div>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-primary">🎨 模板市场</button>
+                        <button class="btn btn-secondary">🔄 AI智能优化</button>
+                    </div>
+                </div>
+                
+                <div style="display: flex; gap: var(--lg); margin-bottom: var(--lg);">
+                    <!-- 模板市场 -->
+                    <div class="card" style="width: 300px;">
+                        <div class="card-header">
+                            <div class="card-title">模板市场</div>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: var(--md);">
+                            <div style="padding: var(--md); border: 2px solid var(--primary); border-radius: var(--radius-sm); cursor: pointer;">
+                                <div style="font-weight: 500; margin-bottom: var(--xs);">模板1 - 简约风</div>
+                                <div style="font-size: 12px; color: var(--text-secondary);">适合品牌商品</div>
+                            </div>
+                            <div style="padding: var(--md); border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer;">
+                                <div style="font-weight: 500; margin-bottom: var(--xs);">模板2 - 促销风</div>
+                                <div style="font-size: 12px; color: var(--text-secondary);">适合活动商品</div>
+                            </div>
+                            <div style="padding: var(--md); border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer;">
+                                <div style="font-weight: 500; margin-bottom: var(--xs);">模板3 - 轻奢风</div>
+                                <div style="font-size: 12px; color: var(--text-secondary);">适合高价商品</div>
+                            </div>
+                            <button class="btn btn-ghost" style="justify-content: center;">+ 上传模板</button>
+                        </div>
+                    </div>
+                    
+                    <!-- 主图编辑区域 -->
+                    <div class="card" style="flex: 1;">
+                        <div class="card-header">
+                            <div class="card-title">主图编辑区域</div>
+                            <div class="card-actions">
+                                <select class="search-input" style="width: auto; padding: var(--sm) var(--md);">
+                                    <option>800x800 ▼</option>
+                                    <option>750x1000</option>
+                                    <option>400x400</option>
+                                </select>
+                                <select class="search-input" style="width: auto; padding: var(--sm) var(--md);">
+                                    <option>透明背景 ▼</option>
+                                    <option>白色背景</option>
+                                    <option>渐变背景</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div style="display: flex; flex-direction: column; gap: var(--lg);">
+                            <!-- 主图预览 -->
+                            <div style="background-color: var(--hover-bg); border-radius: var(--radius-sm); height: 300px; display: flex; align-items: center; justify-content: center; position: relative;">
+                                <div style="font-size: 48px; color: var(--text-secondary);">[商品主图]</div>
+                                <div style="position: absolute; top: var(--md); left: var(--md); background-color: rgba(0,0,0,0.7); color: white; padding: var(--xs) var(--sm); border-radius: var(--radius-sm); font-size: 14px;">
+                                    营销文案层 (可拖拽编辑)
+                                </div>
+                            </div>
+                            
+                            <!-- 文案编辑 -->
+                            <div>
+                                <div style="font-weight: 500; margin-bottom: var(--sm);">营销文案</div>
+                                <div style="display: flex; gap: var(--md);">
+                                    <input type="text" class="search-input" placeholder="输入文案..." style="flex: 1;">
+                                    <button class="btn btn-secondary">AI优化</button>
+                                </div>
+                            </div>
+                            
+                            <!-- 操作按钮 -->
+                            <div style="display: flex; gap: var(--md); justify-content: flex-end;">
+                                <button class="btn btn-ghost">预览</button>
+                                <button class="btn btn-ghost">下载PSD</button>
+                                <button class="btn btn-primary">保存到素材库</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 详情页生成器 -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">详情页生成器</div>
+                        <div class="card-actions">
+                            <button class="btn btn-secondary">AI智能填充内容</button>
+                            <button class="btn btn-primary">导出HTML</button>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; gap: var(--lg);">
+                        <!-- 模块列表 -->
+                        <div style="width: 300px;">
+                            <div style="font-weight: 500; margin-bottom: var(--md);">模块列表</div>
+                            <div style="display: flex; flex-direction: column; gap: var(--sm);">
+                                <div style="display: flex; justify-content: space-between; align-items: center; padding: var(--sm); background-color: var(--hover-bg); border-radius: var(--radius-sm);">
+                                    <span>📷 海报区</span>
+                                    <span style="color: var(--success);">○ 已添加</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; padding: var(--sm); background-color: var(--hover-bg); border-radius: var(--radius-sm);">
+                                    <span>📦 产品展示</span>
+                                    <span style="color: var(--success);">○ 已添加</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; padding: var(--sm); background-color: var(--hover-bg); border-radius: var(--radius-sm);">
+                                    <span>✨ 特点说明</span>
+                                    <span style="color: var(--success);">○ 已添加</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; padding: var(--sm); background-color: var(--hover-bg); border-radius: var(--radius-sm);">
+                                    <span>📋 规格参数</span>
+                                    <span style="color: var(--success);">○ 已添加</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; padding: var(--sm); border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer;">
+                                    <span>🖼️ 买家秀</span>
+                                    <span style="color: var(--text-secondary);">○ 可添加</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; padding: var(--sm); border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer;">
+                                    <span>🛡️ 售后保障</span>
+                                    <span style="color: var(--text-secondary);">○ 可添加</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 预览区域 -->
+                        <div style="flex: 1;">
+                            <div style="font-weight: 500; margin-bottom: var(--md);">预览区域</div>
+                            <div style="background-color: var(--hover-bg); border-radius: var(--radius-sm); padding: var(--lg); min-height: 400px; display: flex; flex-direction: column; gap: var(--md);">
+                                <div style="background-color: var(--card-bg); padding: var(--md); border-radius: var(--radius-sm);">
+                                    <div style="font-weight: 500; margin-bottom: var(--sm);">海报模块</div>
+                                    <div style="height: 150px; background-color: var(--dark-bg); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; color: var(--text-secondary);">
+                                        海报图片
+                                    </div>
+                                </div>
+                                <div style="background-color: var(--card-bg); padding: var(--md); border-radius: var(--radius-sm);">
+                                    <div style="font-weight: 500; margin-bottom: var(--sm);">商品特点</div>
+                                    <ul style="color: var(--text-secondary); padding-left: var(--lg);">
+                                        <li>材质说明</li>
+                                        <li>尺寸规格</li>
+                                        <li>工艺特点</li>
+                                    </ul>
+                                </div>
+                                <div style="background-color: var(--card-bg); padding: var(--md); border-radius: var(--radius-sm);">
+                                    <div style="font-weight: 500; margin-bottom: var(--sm);">买家秀/评价</div>
+                                    <div style="color: var(--text-secondary);">用户评价展示区</div>
+                                </div>
+                                <div style="background-color: var(--card-bg); padding: var(--md); border-radius: var(--radius-sm);">
+                                    <div style="font-weight: 500; margin-bottom: var(--sm);">售后保障</div>
+                                    <div style="color: var(--text-secondary);">7天无理由退换货 · 正品保证</div>
+                                </div>
+                            </div>
+                            
+                            <div style="display: flex; gap: var(--md); margin-top: var(--lg);">
+                                <button class="btn btn-ghost">手机预览</button>
+                                <button class="btn btn-ghost">电脑预览</button>
+                                <button class="btn btn-secondary">保存草稿</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 运营建议页面 -->
+            <div class="page-content" id="advice-page">
+                <div class="header">
+                    <div>
+                        <h1 class="header-title">运营建议</h1>
+                        <div class="header-subtitle">智能诊断、策略建议与优化方案</div>
+                    </div>
+                </div>
+                
+                <div class="card" style="margin-bottom: var(--lg);">
+                    <div style="margin-bottom: var(--md); font-weight: 500;">请输入商品链接或上传商品信息:</div>
+                    <div style="display: flex; gap: var(--md);">
+                        <input type="text" class="search-input" placeholder="🔗 请输入淘宝/天猫商品链接..." style="flex: 1;">
+                        <button class="btn btn-primary">开始分析</button>
+                    </div>
+                </div>
+                
+                <!-- 分析结果 -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">📊 分析结果</div>
+                    </div>
+                    
+                    <div style="display: flex; flex-direction: column; gap: var(--lg);">
+                        <!-- 价格策略 -->
+                        <div>
+                            <div style="font-weight: 500; margin-bottom: var(--md);">【价格策略】</div>
+                            <div style="background-color: var(--hover-bg); padding: var(--md); border-radius: var(--radius-sm);">
+                                <div style="margin-bottom: var(--sm);">当前价格 ¥59 处于行业中位(35-89元区间)</div>
+                                <div style="margin-bottom: var(--sm);">建议: 可考虑 52-55 元区间提升价格竞争力</div>
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span style="color: var(--text-secondary); font-size: 14px;">置信度: 85%  依据: 竞品价格与销量关系模型</span>
+                                    <button class="btn btn-secondary" style="font-size: 12px;">查看详细分析</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 主图优化 -->
+                        <div>
+                            <div style="font-weight: 500; margin-bottom: var(--md);">【主图优化】</div>
+                            <div style="background-color: var(--hover-bg); padding: var(--md); border-radius: var(--radius-sm);">
+                                <div style="margin-bottom: var(--sm);">当前主图痛点: 背景复杂、文案过多、卖点不突出</div>
+                                <div style="margin-bottom: var(--sm);">建议: 采用简洁背景 + 核心卖点放大 + 促销氛围</div>
+                                <div style="display: flex; gap: var(--md); margin-top: var(--md);">
+                                    <div style="flex: 1;">
+                                        <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: var(--xs);">参考案例:</div>
+                                        <div style="display: flex; gap: var(--md);">
+                                            <div style="width: 80px; height: 80px; background-color: var(--card-bg); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; color: var(--text-secondary);">竞品A</div>
+                                            <div style="width: 80px; height: 80px; background-color: var(--card-bg); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; color: var(--text-secondary);">竞品C</div>
+                                        </div>
+                                    </div>
+                                    <button class="btn btn-primary">生成新主图</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 标题优化 -->
+                        <div>
+                            <div style="font-weight: 500; margin-bottom: var(--md);">【标题优化】</div>
+                            <div style="background-color: var(--hover-bg); padding: var(--md); border-radius: var(--radius-sm);">
+                                <div style="margin-bottom: var(--sm);">高转化关键词: "显瘦"、"高腰"、"新款2024"</div>
+                                <div style="margin-bottom: var(--sm);">低效关键词: "厂家直销"、"特价" (已过度使用)</div>
+                                <div style="margin-top: var(--md);">
+                                    <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: var(--xs);">建议标题:</div>
+                                    <div style="background-color: var(--card-bg); padding: var(--md); border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: 14px;">
+                                        2024新款高腰显瘦牛仔短裤女夏薄款...
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; gap: var(--md); margin-top: var(--lg);">
+                        <button class="btn btn-primary">一键应用建议</button>
+                        <button class="btn btn-secondary">导出报告PDF</button>
+                        <button class="btn btn-ghost">生成优化方案</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 其他页面占位 -->
+            <div class="page-content" id="library-page">
+                <div class="header">
+                    <h1 class="header-title">我的素材库</h1>
+                </div>
+                <div class="card" style="text-align: center; padding: var(--2xl);">
+                    <div style="font-size: 48px; margin-bottom: var(--md);">📁</div>
+                    <div style="font-size: 20px; font-weight: 500; margin-bottom: var(--sm);">素材库空空如也</div>
+                    <div style="color: var(--text-secondary); margin-bottom: var(--lg);">上传你的第一份素材或生成新的主图/详情页</div>
+                    <button class="btn btn-primary">上传素材</button>
+                    <button class="btn btn-secondary" style="margin-left: var(--md);">生成新主图</button>
+                </div>
+            </div>
+            
+            <div class="page-content" id="settings-page">
+                <div class="header">
+                    <h1 class="header-title">设置中心</h1>
+                </div>
+                <div class="card">
+                    <div style="display: flex; flex-direction: column; gap: var(--lg);">
+                        <div>
+                            <div style="font-weight: 500; margin-bottom: var(--md);">账号管理</div>
+                            <div style="background-color: var(--hover-bg); padding: var(--md); border-radius: var(--radius-sm);">
+                                账号设置、权限管理、团队成员
+                            </div>
+                        </div>
+                        <div>
+                            <div style="font-weight: 500; margin-bottom: var(--md);">通知设置</div>
+                            <div style="background-color: var(--hover-bg); padding: var(--md); border-radius: var(--radius-sm);">
+                                价格变动提醒、竞品上新通知、系统消息
+                            </div>
+                        </div>
+                        <div>
+                            <div style="font-weight: 500; margin-bottom: var(--md);">API配置</div>
+                            <div style="background-color: var(--hover-bg); padding: var(--md); border-radius: var(--radius-sm);">
+                                数据接口、第三方服务集成
+                            </div>
+                        </div>
+                        <div>
+                            <div style="font-weight: 500; margin-bottom: var(--md);">导出记录</div>
+                            <div style="background-color: var(--hover-bg); padding: var(--md); border-radius: var(--radius-sm);">
+                                历史导出文件、下载记录
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 页面切换功能
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                // 移除所有active类
+                document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+                document.querySelectorAll('.page-content').forEach(page => page.classList.remove('active'));
+                
+                // 添加当前active类
+                this.classList.add('active');
+                const pageId = this.getAttribute('data-page');
+                document.getElementById(`${pageId}-page`).classList.add('active');
+                
+                // 更新页面标题
+                const pageTitles = {
+                    'dashboard': 'Dashboard',
+                    'competitor': '竞品分析',
+                    'generator': '智能生成',
+                    'advice': '运营建议',
+                    'library': '我的素材',
+                    'settings': '设置中心'
+                };
+                
+                const titleElement = document.querySelector('.header-title');
+                if (titleElement) {
+                    titleElement.textContent = pageTitles[pageId];
+                }
+            });
+        });
+        
+        // 待办事项勾选功能
+        document.querySelectorAll('.todo-checkbox').forEach(checkbox => {
+            checkbox.addEventListener('click', function() {
+                this.classList.toggle('checked');
+            });
+        });
+        
+        // 初始化趋势图表
+        function initTrendChart() {
+            const ctx = document.getElementById('trendChart').getContext('2d');
+            return new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'],
+                    datasets: [
+                        {
+                            label: '价格趋势',
+                            data: [65, 59, 80, 81, 56, 55, 40, 45, 60, 70, 75, 80],
+                            borderColor: '#6366F1',
+                            backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        },
+                        {
+                            label: '销量趋势',
+                            data: [28, 48, 40, 19, 86, 27, 90, 45, 60, 30, 50, 70],
+                            borderColor: '#10B981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#94A3B8'
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                color: 'rgba(71, 85, 105, 0.3)'
+                            },
+                            ticks: {
+                                color: '#94A3B8'
+                            }
+                        },
+                        y: {
+                            grid: {
+                                color: 'rgba(71, 85, 105, 0.3)'
+                            },
+                            ticks: {
+                                color: '#94A3B8'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 页面加载完成后初始化图表
+        document.addEventListener('DOMContentLoaded', function() {
+            const trendChart = initTrendChart();
+            
+            // 模拟数据更新
+            setInterval(() => {
+                // 这里可以添加实时数据更新逻辑
+                console.log('数据更新检查...');
+            }, 30000);
+            
+            // 搜索功能
+            const searchInput = document.querySelector('.search-input');
+            if (searchInput) {
+                searchInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        alert(`搜索: ${this.value}`);
+                    }
+                });
+            }
+            
+            // 按钮点击效果
+            document.querySelectorAll('.btn').forEach(btn => {
+                btn.addEventListener('mousedown', function() {
+                    this.style.transform = 'scale(0.98)';
+                });
+                btn.addEventListener('mouseup', function() {
+                    this.style.transform = 'scale(1)';
+                });
+                btn.addEventListener('mouseleave', function() {
+                    this.style.transform = 'scale(1)';
+                });
+            });
+        });
+        
+        // 响应式侧边栏切换（移动端）
+        function toggleSidebar() {
+            const sidebar = document.querySelector('.sidebar');
+            sidebar.style.display = sidebar.style.display === 'none' ? 'flex' : 'none';
+        }
+        
+        // 添加移动端菜单按钮（如果需要）
+        if (window.innerWidth <= 768) {
+            const header = document.querySelector('.header');
+            const menuBtn = document.createElement('button');
+            menuBtn.innerHTML = '☰';
+            menuBtn.className = 'btn btn-ghost';
+            menuBtn.style.marginRight = 'var(--md)';
+            menuBtn.onclick = toggleSidebar;
+            header.insertBefore(menuBtn, header.firstChild);
+        }
+    </script>
+</body>
+</html>

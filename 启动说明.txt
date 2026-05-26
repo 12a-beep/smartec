@@ -1,0 +1,56 @@
+========================================
+  智运营 SmartEC - 本地数据库启动说明
+========================================
+
+一、环境要求
+  - Python 3.8+
+  - Flask 库（pip install flask）
+
+二、启动数据库服务
+  1. 打开命令提示符（cmd）或 PowerShell
+  2. 进入目录：cd "D:\文件\电商网页"
+  3. 安装依赖：pip install flask
+  4. 启动服务：python smartec_db.py
+  5. 看到以下输出表示启动成功：
+     ==================================================
+       智运营 SmartEC - 数据库服务启动中...
+       数据库路径: D:\文件\电商网页\smartec_data.db
+       API 服务: http://localhost:5000
+     ==================================================
+
+三、打开网页
+  方式一：直接双击 D:\文件\电商网页\smartec_complete.html
+  方式二：在浏览器地址栏输入 file:///D:/文件/电商网页/smartec_complete.html
+
+四、验证连接
+  打开网页后，Dashboard 页面应正常显示数据。
+  如果后端服务未启动，网页会自动降级使用内置模拟数据。
+
+五、文件说明
+  smartec_complete.html  - 前端页面（已配置连接 localhost:5000）
+  smartec_db.py         - Flask API 服务 + SQLite 数据库管理
+  smartec_data.db       - SQLite 数据库文件（自动生成，含预填充数据）
+  启动说明.txt          - 本文件
+
+六、API 端点列表
+  GET  /api/competitors          - 竞品列表
+  POST /api/competitors          - 添加竞品
+  PUT  /api/competitors/<id>     - 更新竞品
+  DELETE /api/competitors/<id>   - 删除竞品
+  GET  /api/competitors/changes  - 竞品动态
+  GET  /api/todos                - 待办事项
+  POST /api/todos                - 添加待办
+  PUT  /api/todos/<id>           - 更新待办
+  DELETE /api/todos/<id>         - 删除待办
+  GET  /api/templates            - 模板列表
+  PUT  /api/templates/<id>/select - 选择模板
+  GET  /api/detail-modules       - 详情页模块
+  PUT  /api/detail-modules/<id>  - 更新模块
+  GET  /api/materials            - 素材列表
+  POST /api/materials            - 添加素材
+  GET  /api/dashboard/metrics    - 仪表盘指标
+  GET  /api/trend/chart          - 趋势图表数据
+  GET  /api/analysis/advice      - 分析建议
+  GET  /api/exports/history      - 导出历史
+  POST /api/exports/history      - 添加导出记录
+  GET  /api/health               - 健康检查

@@ -1,0 +1,97 @@
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.1.136:5000
+Press CTRL+C to quit
+127.0.0.1 - - [25/May/2026 12:51:48] "GET /api/health HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 12:52:01] "GET /api/analysis/advice?link=https://item.taobao.com/test HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 12:52:01] "POST /api/todos HTTP/1.1" 201 -
+127.0.0.1 - - [25/May/2026 12:52:19] "GET /api/todos HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 12:52:19] "DELETE /api/todos/5 HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 12:52:19] "GET /api/todos HTTP/1.1" 200 -
+[2026-05-25 12:52:19,205] ERROR in app: Exception on /api/competitors [POST]
+Traceback (most recent call last):
+  File "D:\Program Files\Tencent\Marvis\MarvisAgent\1.0.1100.151\runtime\python311\Lib\site-packages\flask\app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Program Files\Tencent\Marvis\MarvisAgent\1.0.1100.151\runtime\python311\Lib\site-packages\flask\app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Program Files\Tencent\Marvis\MarvisAgent\1.0.1100.151\runtime\python311\Lib\site-packages\flask\app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Program Files\Tencent\Marvis\MarvisAgent\1.0.1100.151\runtime\python311\Lib\site-packages\flask\app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\文件\电商网页\smartec_db.py", line 257, in add_competitor
+    (data['name'], data['category'], data['subcategory'], data['price'],
+                                     ~~~~^^^^^^^^^^^^^^^
+KeyError: 'subcategory'
+127.0.0.1 - - [25/May/2026 12:52:19] "POST /api/competitors HTTP/1.1" 500 -
+127.0.0.1 - - [25/May/2026 12:52:19] "PUT /api/templates/1/select HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 12:52:19] "PUT /api/detail-modules/1 HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 12:52:50] "POST /api/competitors HTTP/1.1" 201 -
+127.0.0.1 - - [25/May/2026 12:52:50] "PUT /api/competitors/6 HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 12:52:50] "DELETE /api/competitors/6 HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 12:52:50] "POST /api/materials HTTP/1.1" 201 -
+127.0.0.1 - - [25/May/2026 12:52:50] "POST /api/exports/history HTTP/1.1" 201 -
+127.0.0.1 - - [25/May/2026 13:31:36] "GET /api/competitors/changes HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 13:31:36] "GET /api/todos HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 13:31:36] "GET /api/dashboard/metrics HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 13:31:36] "GET /api/trend/chart HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 15:04:43] "GET /api/trend/chart HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 15:04:43] "GET /api/competitors/changes HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 15:04:43] "GET /api/todos HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 15:04:43] "GET /api/dashboard/metrics HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 15:04:45] "GET /api/competitors/changes HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 15:04:46] "GET /api/todos HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 15:04:46] "GET /api/trend/chart HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 15:04:46] "GET /api/dashboard/metrics HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 15:05:02] "GET /api/ecommerce/status HTTP/1.1" 404 -
+127.0.0.1 - - [25/May/2026 15:05:02] "GET /api/ecommerce/competitors/enhanced HTTP/1.1" 404 -
+127.0.0.1 - - [25/May/2026 15:05:03] "GET /api/templates HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 15:05:04] "GET /api/detail-modules HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 15:05:05] "GET /api/exports/history HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 15:05:08] "GET /api/ecommerce/status HTTP/1.1" 404 -
+127.0.0.1 - - [25/May/2026 15:05:09] "GET /api/competitors/changes HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 15:05:09] "GET /api/todos HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 15:05:09] "GET /api/dashboard/metrics HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 15:05:09] "GET /api/trend/chart HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 15:17:22] "GET /api/competitors/changes HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 15:17:22] "GET /api/trend/chart HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 15:17:22] "GET /api/todos HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 15:17:22] "GET /api/dashboard/metrics HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 15:17:25] "GET /api/competitors/changes HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 15:17:25] "GET /api/todos HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 15:17:25] "GET /api/dashboard/metrics HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 15:17:25] "GET /api/trend/chart HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 15:17:27] "GET /api/templates HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 15:17:27] "GET /api/detail-modules HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 15:17:37] "GET /api/ecommerce/status HTTP/1.1" 404 -
+127.0.0.1 - - [25/May/2026 15:17:38] "GET /api/ecommerce/competitors/enhanced HTTP/1.1" 404 -
+127.0.0.1 - - [25/May/2026 15:17:52] "OPTIONS /api/ai/chat HTTP/1.1" 404 -
+127.0.0.1 - - [25/May/2026 15:17:52] "OPTIONS /api/ai/chat HTTP/1.1" 404 -
+127.0.0.1 - - [25/May/2026 15:18:03] "GET /api/competitors/changes HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 15:18:04] "GET /api/todos HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 15:18:04] "GET /api/dashboard/metrics HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 15:18:04] "GET /api/trend/chart HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 16:13:53] "GET /api/todos HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 16:13:53] "GET /api/competitors/changes HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 16:13:53] "GET /api/dashboard/metrics HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 16:13:53] "GET /api/trend/chart HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 16:14:17] "OPTIONS /api/ai/chat HTTP/1.1" 404 -
+127.0.0.1 - - [25/May/2026 16:14:22] "OPTIONS /api/ai/chat HTTP/1.1" 404 -
+127.0.0.1 - - [25/May/2026 16:14:26] "OPTIONS /api/ai/chat HTTP/1.1" 404 -
+127.0.0.1 - - [25/May/2026 16:38:25] "GET /api/todos HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 16:38:25] "GET /api/dashboard/metrics HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 16:38:25] "GET /api/trend/chart HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 16:38:25] "GET /api/competitors/changes HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 16:38:41] "GET /api/templates HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 16:38:42] "GET /api/detail-modules HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 16:38:42] "GET /api/ecommerce/status HTTP/1.1" 404 -
+127.0.0.1 - - [25/May/2026 16:38:42] "GET /api/ecommerce/competitors/enhanced HTTP/1.1" 404 -
+127.0.0.1 - - [25/May/2026 16:38:47] "GET /api/ecommerce/status HTTP/1.1" 404 -
+127.0.0.1 - - [25/May/2026 16:38:58] "GET /api/todos HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 16:38:58] "GET /api/competitors/changes HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 16:38:58] "GET /api/dashboard/metrics HTTP/1.1" 200 -
+127.0.0.1 - - [25/May/2026 16:38:58] "GET /api/trend/chart HTTP/1.1" 200 -

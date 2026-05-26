@@ -1,0 +1,50 @@
+{
+  "ecommerce_api": {
+    "rapidapi": {
+      "enabled": true,
+      "base_url": "https://taobao-api.p.rapidapi.com",
+      "endpoints": {
+        "product_search": "/api/v1/product/search",
+        "product_detail": "/api/v1/product/detail",
+        "shop_search": "/api/v1/shop/search",
+        "price_monitor": "/api/v1/price/monitor"
+      },
+      "rate_limit": {
+        "requests_per_month": 50,
+        "requests_per_second": 1
+      },
+      "api_key_placeholder": "YOUR_RAPIDAPI_KEY_HERE",
+      "api_host": "taobao-api.p.rapidapi.com"
+    }
+  },
+  "ai_models": {
+    "doubao": {
+      "api_key": "ark-a3cb7fdb-ff40-4604-af49-5043020d1bba-f5241",
+      "base_url": "https://ark.cn-beijing.volces.com/api/v3",
+      "model": "doubao-lite-32k",
+      "free_tokens": "每月50万tokens免费"
+    },
+    "deepseek": {
+      "api_key": "sk-41b019a33d0441cab783942759bf5dcd",
+      "base_url": "https://api.deepseek.com",
+      "model": "deepseek-chat",
+      "free_tokens": "注册送10元额度"
+    },
+    "default": "deepseek"
+  },
+  "caching": {
+    "enabled": true,
+    "ttl_seconds": 3600,
+    "max_cache_size": 100
+  },
+  "fallback": {
+    "enabled": true,
+    "use_local_db": true,
+    "use_mock_data": true
+  },
+  "app": {
+    "name": "智运营 SmartEC",
+    "version": "1.1.0",
+    "api_base_url": "http://localhost:5000"
+  }
+}
